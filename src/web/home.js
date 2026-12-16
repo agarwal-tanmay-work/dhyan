@@ -108,8 +108,9 @@ function steps() {
   const line = (text, name = "") => h("mark", { class: name }, text);
   return h("ol", { class: "steps" },
     h("li", {}, h("div", { class: "demo" },
-      h("p", {}, line("Loans go up to Rs. 10 lakh."), " ", line("Apply by 31 March.")),
-      h("p", { lang: "sat" }, line("ᱱᱚᱣᱟ ᱫᱚ ᱢᱤᱫ ᱟᱹᱭᱟᱹᱛ ᱠᱟᱱᱟ ᱾"), " ", line("ᱟᱨ ᱢᱤᱫᱴᱟᱝ ᱾"))),
+      // A real pair from IN22-Gen, down to the date in Ol Chiki digits.
+      h("p", {}, line("The last date for applying online was 31.01.2020."), " ", line("The initial response has been very good.")),
+      h("p", { lang: "sat" }, line("ᱚᱱᱞᱟᱭᱤᱱ ᱮᱯᱞᱟᱹᱭ ᱨᱮᱭᱟᱜ ᱢᱩᱪᱟᱹᱫ ᱢᱟᱹᱦᱤᱛᱽ ᱫᱚ ᱛᱟᱦᱮᱸᱠᱟᱱᱟ ᱓᱑ᱹ᱐᱑ᱹ᱒᱐᱒᱐ ᱾"), " ", line("ᱯᱩᱭᱞᱩ ᱛᱮᱞᱟ ᱫᱚ ᱟᱹᱰᱤ ᱢᱚᱡᱽ ᱜᱤ ᱛᱟᱦᱮᱸᱠᱟᱱᱟ ᱾"))),
     h("h3", {}, t("how.1")), h("p", {}, t("how.1.text"))),
     h("li", {}, h("div", { class: "demo" },
       h("p", {}, line("Apply by 31 March.", "hot")),

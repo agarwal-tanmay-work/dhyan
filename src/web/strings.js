@@ -31,7 +31,7 @@ const EN = {
   "grid.title": "{n} Cabinet decisions, {m} official translations",
   "grid.lead": "Each number is how many points a version leaves out. {full} of the 15 versions carry almost everything. Bengali carries {bengali} points in every 100, and Tamil {tamil}.",
   "grid.fair": "A shorter version can be a deliberate choice by the desk that wrote it. Tulya shows what the choice costs the reader.",
-  "grid.decision": "Decision", "grid.share": "Points carried", "grid.none": "No version in this language",
+  "grid.decision": "Decision", "grid.share": "Points carried", "grid.none": "Not compared",
 
   "slips.title": "{n} wrong figures in official translations",
   "slips.lead": "Tulya found these in the same notices. Each time, nine or more other versions agree with the English figure and one does not.",
@@ -86,7 +86,7 @@ const EN = {
   "results.lead": "We took professional translations in all 22 scheduled languages, removed sentences at places we know, and asked Tulya what was gone.",
   "fact.found": "of the {gaps} removed sentences were found",
   "fact.right": "of the sentences Tulya called left out really were",
-  "fact.real": "alarms were right in {versions} real government notices that we read in full. Tulya found {found} of the {gaps} gaps in them.",
+  "fact.real": "alarms were right in {versions} real government notices, read in full to check. Tulya found {found} of the {gaps} gaps in them. An AI assistant did the reading, not native speakers.",
   "plot.title": "Every scheduled language, one by one",
   "plot.lead": "The score combines how many gaps were found and how many alarms were right. All settings were chosen on other documents.",
   "plot.label": "Score of three methods in 22 languages", "plot.nearest": "Param 2, closest sentence", "plot.keyword": "Keyword search",
