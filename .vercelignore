@@ -1,0 +1,9 @@
+.env
+.env.*
+.cache
+.venv
+.claude
+.git
+evaluation
+extra
+**/__pycache__
