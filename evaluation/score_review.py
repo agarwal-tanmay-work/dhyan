@@ -1,8 +1,9 @@
 """Test 2, step 2. Score Tulya against the reading of twelve real translations.
 
 review.json says, for each of their 212 points, whether a reader of that version would learn
-it. It was filled in by reading the versions in full, not by looking at scores. The draw
-(draw_review.py) was made once. Its twelve versions are the ones listed in review.json.
+it. It was filled in by reading the versions in full. The reader was an AI coding assistant, not
+a native speaker, and could see Tulya's answers (README.md says more). The draw (draw_review.py)
+was made once. Its twelve versions are the ones listed in review.json.
 """
 
 import json

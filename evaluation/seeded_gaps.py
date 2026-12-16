@@ -10,6 +10,7 @@ report come from the 10 test documents, which were not looked at while choosing.
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from dataclasses import replace
@@ -108,7 +109,7 @@ def report() -> None:
     cut_nearest = best_cutoff([(c, s @ t.T) for c, s, t in dev])
 
     said: dict[str, dict[str, list]] = {m: {code: [] for code in INDIAN} for m in ("tulya", "nearest", "keyword", "length")}
-    extras = []
+    extras, lines = [], []
     for case, s, t in load(range(DEV, DEV + TEST), TRIALS):
         n = len(case.source)
         left_out, added = tulya_says(case, s, t)
@@ -121,6 +122,7 @@ def report() -> None:
         }
         for method, answer in answers.items():
             said[method][case.language].append((case.missing, answer, n))
+        lines.append([case.doc, case.language, *(" ".join(map(str, sorted(x))) for x in (case.missing, *answers.values()))])
 
     out = {
         "what": "Sentences removed from IN22-Gen translations, test documents only",
@@ -131,6 +133,10 @@ def report() -> None:
         "by_language": {code: {m: score(by[code]) for m, by in said.items()} for code in INDIAN},
     }
     RESULTS.mkdir(exist_ok=True)
+    with open(RESULTS / "seeded_cases.csv", "w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["document", "language", "sentences removed", *(f"{m} said" for m in said)])
+        writer.writerows(lines)
     (RESULTS / "seeded_gaps.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
     print("added   ", {k: round(v, 3) for k, v in out["added_sentences"].items()})

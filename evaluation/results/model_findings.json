@@ -1,0 +1,524 @@
+{
+ "matching": {
+  "English and Manipuri": [
+   0.7458333333333333,
+   0.8291666666666666,
+   0.88125
+  ],
+  "English and Santali": [
+   0.96875,
+   0.9791666666666667,
+   0.9916666666666667
+  ],
+  "English and Kashmiri": [
+   0.9729166666666667,
+   0.9729166666666667,
+   0.98125
+  ],
+  "English and Sindhi": [
+   0.9833333333333333,
+   0.9875,
+   0.9916666666666667
+  ],
+  "English and Urdu": [
+   0.99375,
+   0.9979166666666667,
+   0.9979166666666667
+  ],
+  "English and Bodo": [
+   0.9958333333333333,
+   0.9979166666666667,
+   1.0
+  ],
+  "English and Punjabi": [
+   0.9958333333333333,
+   1.0,
+   1.0
+  ],
+  "English and Assamese": [
+   1.0,
+   0.9979166666666667,
+   1.0
+  ],
+  "English and Bengali": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Dogri": [
+   1.0,
+   0.9958333333333333,
+   1.0
+  ],
+  "English and Gujarati": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Hindi": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Kannada": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Konkani": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Maithili": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Malayalam": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Marathi": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Nepali": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Odia": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Sanskrit": [
+   1.0,
+   0.99375,
+   0.9979166666666667
+  ],
+  "English and Tamil": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "English and Telugu": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "Manipuri and each other language": [
+   0.6975378787878788,
+   0.7475378787878788,
+   0.8267045454545454
+  ],
+  "all 253 pairs": [
+   0.9642704216073782,
+   0.9680088932806324,
+   0.9791090250329381
+  ]
+ },
+ "matching_average_of": {
+  "12": 0.8770833333333333,
+  "24": 0.88125,
+  "48": 0.88125,
+  "96": 0.8770833333333333,
+  "144": 0.88125
+ },
+ "corrections": {
+  "as": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "bn": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "brx": {
+   "raw": {
+    "first": 0.9916666666666667,
+    "overlap": 0.008333333333333333
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "doi": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 0.9958333333333333,
+    "overlap": 0.008333333333333333
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   }
+  },
+  "gu": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.008333333333333333
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "hi": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.008333333333333333
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   }
+  },
+  "kn": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "ks": {
+   "raw": {
+    "first": 0.9791666666666666,
+    "overlap": 0.14166666666666666
+   },
+   "centred": {
+    "first": 0.9833333333333333,
+    "overlap": 0.05
+   },
+   "centred, against neighbours": {
+    "first": 0.9875,
+    "overlap": 0.03333333333333333
+   }
+  },
+  "kok": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "mai": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "ml": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "mni": {
+   "raw": {
+    "first": 0.825,
+    "overlap": 0.5833333333333334
+   },
+   "centred": {
+    "first": 0.9083333333333333,
+    "overlap": 0.24166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 0.9291666666666667,
+    "overlap": 0.12916666666666668
+   }
+  },
+  "mr": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "ne": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "or": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "pa": {
+   "raw": {
+    "first": 0.9958333333333333,
+    "overlap": 0.07083333333333333
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.020833333333333332
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "sa": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.0125
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   }
+  },
+  "sat": {
+   "raw": {
+    "first": 0.9708333333333333,
+    "overlap": 0.15416666666666667
+   },
+   "centred": {
+    "first": 0.9958333333333333,
+    "overlap": 0.0375
+   },
+   "centred, against neighbours": {
+    "first": 0.9958333333333333,
+    "overlap": 0.016666666666666666
+   }
+  },
+  "sd": {
+   "raw": {
+    "first": 0.9875,
+    "overlap": 0.07916666666666666
+   },
+   "centred": {
+    "first": 0.9958333333333333,
+    "overlap": 0.04583333333333333
+   },
+   "centred, against neighbours": {
+    "first": 0.9958333333333333,
+    "overlap": 0.0125
+   }
+  },
+  "ta": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.016666666666666666
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "te": {
+   "raw": {
+    "first": 1.0,
+    "overlap": 0.008333333333333333
+   },
+   "centred": {
+    "first": 1.0,
+    "overlap": 0.004166666666666667
+   },
+   "centred, against neighbours": {
+    "first": 1.0,
+    "overlap": 0.0
+   }
+  },
+  "ur": {
+   "raw": {
+    "first": 0.9958333333333333,
+    "overlap": 0.0125
+   },
+   "centred": {
+    "first": 0.9958333333333333,
+    "overlap": 0.008333333333333333
+   },
+   "centred, against neighbours": {
+    "first": 0.9958333333333333,
+    "overlap": 0.004166666666666667
+   }
+  }
+ },
+ "corrections_mean": {
+  "raw": {
+   "first": 0.9884469696969697,
+   "overlap": 0.05359848484848484
+  },
+  "centred": {
+   "first": 0.9943181818181818,
+   "overlap": 0.02140151515151515
+  },
+  "centred, against neighbours": {
+   "first": 0.9956439393939395,
+   "overlap": 0.009469696969696973
+  }
+ },
+ "short": {
+  "3": {
+   "without": {
+    "found": 0.546969696969697,
+    "right": 1.0
+   },
+   "with": {
+    "found": 0.9863636363636363,
+    "right": 0.996937212863706
+   }
+  },
+  "5": {
+   "without": {
+    "found": 0.9409090909090909,
+    "right": 0.9904306220095693
+   },
+   "with": {
+    "found": 0.9893939393939394,
+    "right": 0.9893939393939394
+   }
+  },
+  "8": {
+   "without": {
+    "found": 0.9803030303030303,
+    "right": 0.9788199697428139
+   },
+   "with": {
+    "found": 0.9954545454545455,
+    "right": 0.9820627802690582
+   }
+  },
+  "24": {
+   "without": {
+    "found": 0.9946969696969697,
+    "right": 0.9733135656041513
+   },
+   "with": {
+    "found": 0.9946969696969697,
+    "right": 0.9707948243992607
+   }
+  }
+ },
+ "numbers": {
+  "2048": {
+   "found": 0.9946969696969697,
+   "right": 0.9707948243992607
+  },
+  "1024": {
+   "found": 0.9912878787878788,
+   "right": 0.9678254437869822
+  },
+  "512": {
+   "found": 0.9901515151515151,
+   "right": 0.9703043801039347
+  },
+  "256": {
+   "found": 0.9852272727272727,
+   "right": 0.958011049723757
+  },
+  "128": {
+   "found": 0.9852272727272727,
+   "right": 0.9541452677916361
+  }
+ },
+ "joined": {
+  "pairs": 440,
+  "mean": 0.9664120061831041,
+  "lowest 5%": 0.9356151282787323
+ }
+}

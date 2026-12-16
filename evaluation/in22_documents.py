@@ -9,6 +9,10 @@ IN22-Gen (AI4Bharat, CC-BY-4.0) holds 1,024 sentences translated by professional
   added, all at known places.
 
 The right answer for every sentence is known by construction. Nobody had to label anything.
+
+The vectors of all these sentences are in vectors.npz, so every test runs without a key.
+
+    python evaluation/in22_documents.py --pack    embed what is missing, then write vectors.npz
 """
 
 from __future__ import annotations
@@ -32,6 +36,11 @@ URL = "https://huggingface.co/datasets/mteb/IN22-Gen/resolve/main/test.parquet"
 SIZE = 24                      # sentences per document
 DEV, TEST = 6, 10              # documents used to choose the cut-offs / to report results
 INDIAN = [code for code in LANGUAGES if code != "en"]
+VECTORS = Path(__file__).with_name("vectors.npz")
+PACKED = VECTORS.exists() and "--pack" not in sys.argv
+
+if PACKED:
+    param2.cache.preload(VECTORS)
 
 
 def table() -> pd.DataFrame:
@@ -43,7 +52,15 @@ def table() -> pd.DataFrame:
 
 
 def documents(data: pd.DataFrame) -> list[list[int]]:
-    """Row numbers of each document, built from the most look-alike English sentences."""
+    """Row numbers of each document. Stored, because a rounding error could regroup them."""
+    if PACKED:
+        with np.load(VECTORS) as stored:
+            return stored["documents"].tolist()
+    return group(data)
+
+
+def group(data: pd.DataFrame) -> list[list[int]]:
+    """Documents built from the most look-alike English sentences."""
     english = param2.embed(data["eng_Latn"].tolist(), "evaluation: group IN22 sentences")
     sims = english @ english.T
     free = np.ones(len(data), bool)
@@ -138,7 +155,14 @@ if __name__ == "__main__":
         print(("dev " if k < DEV else "test"), k, "|", data["eng_Latn"][rows[0]][:80], "|", data["eng_Latn"][rows[1]][:60])
     texts = every_text(data, docs, INDIAN)
     print(len(texts), "texts,", param2.count_unknown(texts), "still to embed")
-    if "--embed" in sys.argv:
+    if "--pack" in sys.argv:
         for i in range(0, len(texts), 960):
             param2.embed(texts[i : i + 960], "evaluation: IN22 documents")
-            print(min(i + 960, len(texts)), flush=True)
+        texts = list(dict.fromkeys(data["eng_Latn"].tolist() + texts))
+        np.savez_compressed(
+            VECTORS,
+            documents=np.array(docs),
+            keys=np.array([np.frombuffer(param2.text_key(t), np.uint8) for t in texts]),
+            vectors=param2.squeeze(param2.embed(texts, "evaluation")),
+        )
+        print(len(texts), "sentences stored in", VECTORS.name)

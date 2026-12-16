@@ -1,18 +1,18 @@
 {
  "one digit wrong": {
-  "tried": 2188,
-  "caught": 1989
+  "tried": 2284,
+  "caught": 2074
  },
  "two digits swapped": {
-  "tried": 2187,
-  "caught": 1876
+  "tried": 2283,
+  "caught": 1959
  },
  "point moved or lost": {
-  "tried": 695,
-  "caught": 677
+  "tried": 752,
+  "caught": 734
  },
  "figure left out": {
-  "tried": 1668,
-  "caught": 1451
+  "tried": 1764,
+  "caught": 1543
  }
 }

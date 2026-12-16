@@ -1,4 +1,4 @@
-"""Test 2, step 1. Draw real translations at random, to be read in full by a person.
+"""Test 2, step 1. Draw real translations at random, to be read in full.
 
 Twelve versions: five Tamil, four Bengali (either desk), two Marathi, and one of a language
 that Tulya calls complete. Only versions with at most 30 points, so each can be read with care.
