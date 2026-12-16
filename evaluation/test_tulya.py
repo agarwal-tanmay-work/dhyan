@@ -52,6 +52,8 @@ def test_indian_ways_of_writing_a_figure(text):
     ("32 lakh farmers", "୩.୨ ନିୟୁତ ଚାଷୀ", [], []),                                                        # 3.2 million is right
     ("from 01.10.2026 to 31.03.2027", "یکم اکتوبر 2026 سے 31 مارچ 2027", [], []),                        # month in words
     ("85% of the cost, at 0.50% fee", "लागत का 85 प्रतिशत", [], ["0.50"]),                                # left out
+    ("Rs.2.56 lakh crore during 2004-05 to 2013-14.", "২০০৪-০৫দগী ২০১৩-১৪ ফাওবগী লাখ ২.৫৬, কোতি ১.৫", [], []),               # a year range ends a sentence
+    ("w.e.f. 01.10.2026 to 31.03.2027", "(০১.১০.২০২৬- ৩১.০৩.২০২৭)", [], []),                               # dates joined by a dash
     ("in the 3rd year", "तीसरे वर्ष में, 1 बार", [], []),                                                  # small numbers are often words
 ])
 def test_comparing_figures(source, target, differ, absent):
@@ -73,6 +75,13 @@ def test_languages_are_recognised():
     sample = json.loads((ROOT / "src" / "web" / "sample22.json").read_text(encoding="utf-8"))
     right = sum(detect(v["text"]) == v["language"] for v in sample["versions"])
     assert right >= 20, f"{right} of 22"
+
+
+def test_every_official_version_is_recognised():
+    """Manipuri and Assamese share a letter that Bengali lacks. Manipuri was once called Assamese."""
+    for path in (ROOT / "src" / "data" / "notices").glob("*.json"):
+        for code, version in json.loads(path.read_text(encoding="utf-8"))["versions"].items():
+            assert detect("\n".join(p["text"] for p in version["points"])) == code.split("-")[0], (path.stem, code)
 
 
 def test_a_notice_survives_being_written_out_and_read_back():

@@ -67,7 +67,7 @@ _MARKERS = {
     "BENGALI": {
         "bn": "এবং এই করা হয় থেকে জন্য একটি হয়েছে করে রয়েছে",
         "as": "আৰু এই কৰা হয় পৰা বাবে এটা হৈছে কৰে যে",
-        "mni": "অমসুং অসি গী দা না তৌবা লৈ মসিগী",
+        "mni": "অমসুং অসি মসি মসিগী অদু অমা গী দা না তৌবা ওইবা ওইরে লৈ লৈরে হায়না",
     },
     "ARABIC": {
         "ur": "ہے کے کی میں اور سے کو نے یہ ہیں کا",
@@ -99,6 +99,8 @@ def detect(text: str) -> str | None:
         code: sum(w in markers for w in words)
         for code, markers in ((c, set(m.split())) for c, m in _MARKERS[script].items())
     }
-    if script == "BENGALI" and ("ৰ" in text or "ৱ" in text):
-        return "as"  # these two letters exist in Assamese, not in Bengali
+    if script == "BENGALI" and text.count("ৰ") > text.count("র"):
+        return "as"       # Assamese writes ra with a letter of its own
+    if script == "BENGALI" and "ৱ" in text:
+        return "mni"      # wa: Assamese and Manipuri have this letter, Bengali does not
     return max(score, key=score.get) if any(score.values()) else next(iter(score))

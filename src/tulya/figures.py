@@ -45,7 +45,7 @@ _ORDINAL = re.compile(r"(?<![\d.,])\d{1,3}(?:st|nd|rd|th)\b", re.I)             
 _HINDI_DIGITS = {w: str(d) for d, ws in enumerate(
     ("शून्य", "एक", "दो", "तीन", "चार", "पांच पाँच", "छह छः", "सात", "आठ", "नौ")) for w in ws.split()}
 _SPOKEN_DECIMAL = re.compile(rf"(\d+)\s*दशमलव\s+((?:(?:{'|'.join(_HINDI_DIGITS)})(?:\s*-\s*|(?=\s|$)))+)")
-_YEARS = re.compile(r"(?<!\d)((?:19|20)\d\d)\s*[-–—/]\s*(\d\d)(?![\d.])")
+_YEARS = re.compile(r"(?<!\d)((?:19|20)\d\d)\s*[-–—/]\s*(\d\d)(?!\d|[./-]\d)")
 _YEARS_REVERSED = re.compile(r"(?<!\d)(\d\d)\s*[-–—/]\s*((?:19|20)\d\d)(?!\d)")     # Urdu: 27-2026
 _DATE = re.compile(r"(?<!\d)(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d\d)(?!\d)")
 
@@ -105,12 +105,12 @@ def _tidy(text: str) -> str:
     plain = re.sub(r"(\d+)\s*पूर्णांक\s*(\d+)(?:\s*(?:दशांश|शतांश))?", r"\1.\2", plain)   # Marathi decimals
     plain = re.sub(r"(?<!\d)(\d{1,2}),\s*((?:19|20)\d\d)(?![\d,])", r"\1 ; \2", plain)         # 19,2026 is a date
     plain = re.sub(r"(?<=\d)\s+,(?=\d)", ",", plain)                                    # 4 ,02,457
-    plain = re.sub(r"(?<![\d.,/-])(\d{1,2}[./-]\d{1,2}[./-])(\d\d)(?![\d./-])", r"\g<1>20\2", plain)   # 31-03-31
-    plain = _DATE.sub(lambda m: f"{m[1]} ; {m[3]}", plain)                              # months are often words
+    # Year ranges first, so that "2026- 31.03.2027" is not taken for one.
     plain = _YEARS.sub(lambda m: f"{m[1]} - {m[1][:2]}{m[2]}", plain)
-    return _YEARS_REVERSED.sub(
-        lambda m: f"{m[2]} - {m[2][:2]}{m[1]}" if int(m[1]) == (int(m[2]) + 1) % 100 else m[0], plain
-    )
+    plain = _YEARS_REVERSED.sub(
+        lambda m: f"{m[2]} - {m[2][:2]}{m[1]}" if int(m[1]) == (int(m[2]) + 1) % 100 else m[0], plain)
+    plain = re.sub(r"(?<![\d.,/-])(\d{1,2}[./-]\d{1,2}[./-])(\d\d)(?![\d./-])", r"\g<1>20\2", plain)   # 31-03-31
+    return _DATE.sub(lambda m: f"{m[1]} ; {m[3]}", plain)                               # months are often words
 
 
 def figures(text: str) -> list[Figure]:

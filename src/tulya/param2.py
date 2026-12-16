@@ -145,6 +145,11 @@ class Cache:
                 found[k] = vectors[rows[k]].astype(np.float32)
         return found
 
+    def preload(self, path: Path) -> None:
+        """Vectors from a file come first. The evaluation ships those of its test sentences."""
+        with np.load(path) as stored:
+            self._memory.update({bytes(k): v for k, v in zip(stored["keys"], stored["vectors"])})
+
     def put_many(self, items: dict[bytes, np.ndarray]) -> None:
         if self._db is None:
             self._memory.update(items)
