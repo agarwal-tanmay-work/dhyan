@@ -8,6 +8,8 @@ India publishes one public notice in many languages. Tulya compares the versions
 
 Each bar is one point of the notice. A red mark is a point that this version does not have.
 
+**[Demo video, 84 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)**
+
 ## What it found in real notices
 
 We gave Tulya 29 Cabinet decisions of 2026 and 401 official translations of them, from the Press Information Bureau.
@@ -153,7 +155,7 @@ In 21 of them Tulya finds at least 96% of the gaps, and at least 94% of its alar
 ## What it cannot do
 
 * **It does not judge how well a point is translated.** In one Tamil notice, a price rise for safflower became a price for saffron. Tulya says that point is there. "Is eligible" and "is not eligible" also look alike to an embedding model.
-* **It does not read scans.** A photographed page has to go through OCR first.
+* **It does not read scans.** A photographed page has to go through OCR first. PDFs in Indian scripts can come out with a few wrong letters, so Word files or pasted text are safer.
 * **It does not say why a point is missing.** That is for a person to ask.
 
 ## What comes next
@@ -203,7 +205,7 @@ To put it online, `vercel deploy` works as it is.
 * **Test sentences:** [IN22-Gen](https://huggingface.co/datasets/mteb/IN22-Gen) by AI4Bharat, CC BY 4.0.
 * **Ideas:** CSLS by Conneau and others (2018) for comparing with neighbours, and Gale and Church (1993) for aligning sentences.
 * **Type:** Anek by Ek Type and Noto by Google, SIL Open Font License.
-* **Libraries:** FastAPI, Uvicorn, NumPy, HTTPX, Beautiful Soup, lxml, pypdf, python-docx. For the tests also pandas, PyArrow and pytest.
+* **Libraries:** FastAPI, Uvicorn, NumPy, HTTPX, Beautiful Soup, lxml, pypdfium2, python-docx. For the tests also pandas, PyArrow and pytest.
 * **Help:** We built Tulya with an AI coding assistant (Claude Code). It also wrote the Hindi, Marathi, Bengali and Tamil of the interface, which no native speaker has reviewed yet. It is not part of the product.
 
 *Tulya* means "equal". The red mark is the kākapada, the crow's foot that scribes drew in Indian manuscripts where a word had been left out.

@@ -16,6 +16,7 @@ import server  # noqa: E402
 from tulya import param2  # noqa: E402
 from tulya.figures import compare_figures, figures, missing_from  # noqa: E402
 from tulya.languages import LANGUAGES, detect  # noqa: E402
+from tulya.readers import read_file  # noqa: E402
 from tulya.segment import Point, points_from_text, split_sentences, text_of  # noqa: E402
 
 NOTICES = sorted((ROOT / "src" / "data" / "notices").glob("*.json"))
@@ -82,6 +83,13 @@ def test_every_official_version_is_recognised():
     for path in (ROOT / "src" / "data" / "notices").glob("*.json"):
         for code, version in json.loads(path.read_text(encoding="utf-8"))["versions"].items():
             assert detect("\n".join(p["text"] for p in version["points"])) == code.split("-")[0], (path.stem, code)
+
+
+def test_a_pdf_reads_like_the_text():
+    example = ROOT / "extra" / "example"
+    pages = read_file("notice.pdf", (example / "pension-english.pdf").read_bytes())
+    text = (example / "pension-english.txt").read_text(encoding="utf-8")
+    assert [p.text for p in points_from_text(pages, param2.is_known)] == [p.text for p in points_from_text(text, param2.is_known)]
 
 
 def test_a_notice_survives_being_written_out_and_read_back():

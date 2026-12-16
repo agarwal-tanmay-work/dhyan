@@ -30,21 +30,55 @@ def _docx(data: bytes) -> str:
 
 
 def _pdf(data: bytes) -> str:
-    from pypdf import PdfReader
+    """Read with PDFium: it keeps the letters of Indian scripts in order. Many PDF readers do not.
 
+    A PDF knows no lines, only letters at places. Letters on one baseline make a printed line,
+    and a wide jump within it separates two cells of a table.
+    """
+    from ctypes import c_double
+
+    import pypdfium2
+
+    x, y = c_double(), c_double()
     lines: list[str] = []
-    for page in PdfReader(io.BytesIO(data)).pages:
-        paragraph = ""
-        for line in (page.extract_text() or "").split("\n"):
-            line = line.strip()
-            # PDF lines break anywhere, so a line goes on until a sentence or a heading ends.
-            if paragraph and (not line or re.search(r"[.।॥۔᱾᱿꯫?!:]$", paragraph)):
-                lines.append(paragraph)
-                paragraph = ""
-            paragraph = f"{paragraph} {line}".strip()
-        if paragraph:
-            lines.append(paragraph)
+    for page in pypdfium2.PdfDocument(data):
+        sheet, before = page.get_textpage(), 0.0
+        rows: list[list] = []                        # printed lines: [text, leftmost, rightmost, baseline]
+        for k, letter in enumerate(sheet.get_text_range()):
+            if letter.isspace():
+                if rows and not rows[-1][0].endswith(" "):
+                    rows[-1][0] += " "
+                continue
+            pypdfium2.raw.FPDFText_GetCharOrigin(sheet, k, x, y)
+            if rows and abs(rows[-1][3] - y.value) < 5:
+                row = rows[-1]
+                if abs(x.value - before) > 30:
+                    row[0] = row[0].rstrip() + CELL
+                row[0], row[1], row[2] = row[0] + letter, min(row[1], x.value), max(row[2], x.value)
+            else:
+                rows.append([letter, x.value, x.value, y.value])
+            before = x.value
+        lines += _paragraphs([(text.strip(), right - left, height) for text, left, right, height in rows])
     return "\n".join(lines)
+
+
+def _paragraphs(rows: list[tuple[str, float, float]]) -> list[str]:
+    """Join the printed lines (text, width, height on the page) of one page into paragraphs.
+
+    A paragraph goes on until a sentence ends, a line stops short, or a wider gap follows.
+    A table row stands alone.
+    """
+    full = max((width for _, width, _ in rows), default=0)
+    steps = sorted(abs(y - below) for (*_, y), (*_, below) in zip(rows, rows[1:]))
+    usual = steps[len(steps) // 4] if steps else 0
+    found: list[str] = []
+    for i, (text, _, y) in enumerate(rows):
+        goes_on = i > 0 and CELL not in found[-1] + text and not re.search(r"[.।॥۔᱾᱿꯫?!:]$", found[-1])
+        if goes_on and rows[i - 1][1] > 0.75 * full and abs(rows[i - 1][2] - y) < 1.3 * usual:
+            found[-1] += f" {text}"
+        else:
+            found.append(text)
+    return found
 
 
 def read_file(name: str, data: bytes) -> str:
