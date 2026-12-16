@@ -1,0 +1,14 @@
+# Secrets: the event key must never reach the repository
+.env
+.env.*
+!.env.example
+
+# Local caches and build output
+.cache/
+.venv/
+__pycache__/
+*.pyc
+.vercel/
+node_modules/
+.DS_Store
+.claude/
