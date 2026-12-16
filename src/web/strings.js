@@ -80,7 +80,7 @@ const EN = {
   "key.label": "Your Param 2 key", "key.use": "Use this key", "key.note": "The key is sent with this check only. Tulya does not store it.",
   "usage.calls": "Param 2 read {sent} new sentences in {calls} requests ({tokens} tokens). {known} were already known. {seconds} seconds.",
   "usage.none": "No model call was needed: all {known} sentences were already known. {seconds} seconds.",
-  "usage.borrowed": "{n} differ from a known sentence only in a figure.",
+  "usage.borrowed": "{n} differ from a known sentence only in a figure.", "usage.borrowed.1": "One differs from a known sentence only in a figure.",
 
   "results.title": "How well Tulya works",
   "results.lead": "We took professional translations in all 22 scheduled languages, removed sentences at places we know, and asked Tulya what was gone.",
@@ -99,6 +99,8 @@ const EN = {
   "figures.title": "Wrong figures", "figures.lead": "We also changed figures in the real translations the way a typist would: a wrong digit, two digits swapped, a decimal point lost. Tulya noticed {caught} of {tried}.",
   "figures.kind": "What was changed", "figures.noticed": "Noticed",
   "slip.one digit wrong": "One digit wrong", "slip.two digits swapped": "Two digits swapped", "slip.point moved or lost": "Decimal point moved or lost", "slip.figure left out": "Figure left out",
+  "model.title": "What we learned about Param 2", "model.lead": "Each language shifts its vectors a little. Take that shift away, compare with the nearest neighbours, and Param 2 picks far fewer wrong translations. It needs no training, and the average of twelve sentences is enough.",
+  "model.pair": "Wrong translations picked, out of 100", "model.raw": "As it comes", "model.fixed": "Corrected", "model.with": "English and {language}", "model.all": "All {n} language pairs",
   "limits.title": "What Tulya cannot do",
   "limit.1": "It does not judge how well a point is translated", "limit.1.text": "In one Tamil notice, a price rise for safflower became a price for saffron. Tulya says that point is there. “Is eligible” and “is not eligible” also look alike to an embedding model.",
   "limit.2": "It does not write", "limit.2.text": "There is no language model inside. Tulya shows sentences that people wrote, in versions that already exist.",

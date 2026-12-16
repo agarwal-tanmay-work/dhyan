@@ -10,10 +10,15 @@ from tulya.languages import LANGUAGES
 
 results = ROOT / "evaluation" / "results"
 read = lambda name: json.loads((results / f"{name}.json").read_text(encoding="utf-8"))
-seeded = read("seeded_gaps")
+seeded, matching = read("seeded_gaps"), read("model_findings")["matching"]
 (ROOT / "src" / "web" / "results.json").write_text(json.dumps({
     "seeded": {"overall": seeded["overall"], "by_language": seeded["by_language"]},
     "review": read("review"), "slips": read("figure_slips"),
+    # Wrong translations picked, as a share: Param 2 as it comes, and with the two corrections.
+    "model": {
+        "pairs": 253, "all": [1 - matching["all 253 pairs"][i] for i in (0, 2)],
+        **{code: [1 - matching[f"English and {LANGUAGES[code].name}"][i] for i in (0, 2)] for code in ("mni", "sat", "ks")},
+    },
 }, separators=(",", ":")), encoding="utf-8")
 
 # Every figure that differs between an official original and an official translation.

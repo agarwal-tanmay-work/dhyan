@@ -50,6 +50,12 @@ export async function results() {
         h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("figures.kind")), h("th", { scope: "col", class: "num" }, t("figures.noticed")))),
         h("tbody", {}, Object.entries(r.slips).map(([kind, x]) => h("tr", {}, h("th", { scope: "row", style: "font-weight:450" }, t(`slip.${kind}`)), h("td", { class: "num" }, percent(x.caught / x.tried)))))))),
     h("section", { class: "band" }, h("div", { class: "wrap" },
+      h("div", { class: "band-head" }, h("h2", {}, t("model.title")), h("p", { class: "lead" }, t("model.lead"))),
+      h("table", { class: "plain-table", style: "max-width:620px" },
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("model.pair")), h("th", { scope: "col", class: "num" }, t("model.raw")), h("th", { scope: "col", class: "num" }, t("model.fixed")))),
+        h("tbody", {}, [["mni", "sat", "ks"].map((c) => [t("model.with", { language: spoken(c) }), r.model[c]]), [[t("model.all", { n: r.model.pairs }), r.model.all]]].flat().map(([name, x]) =>
+          h("tr", {}, h("th", { scope: "row", style: "font-weight:450" }, name), x.map((v) => h("td", { class: "num" }, (100 * v).toFixed(1))))))))),
+    h("section", { class: "band" }, h("div", { class: "wrap" },
       h("div", { class: "band-head" }, h("h2", {}, t("limits.title"))),
       h("ul", { class: "limits" }, [1, 2, 3, 4].map((n) => h("li", {}, h("h3", {}, t(`limit.${n}`)), h("p", {}, t(`limit.${n}.text`))))))),
   ];

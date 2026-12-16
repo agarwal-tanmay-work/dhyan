@@ -58,7 +58,7 @@ def read_file(name: str, data: bytes) -> str:
             text = data.decode("utf-8-sig", errors="strict")
         else:
             raise Unreadable("Tulya reads .txt, .docx and .pdf files.")
-    except Unreadable:
+    except (Unreadable, ImportError):      # a missing library is our fault, not the file's
         raise
     except UnicodeDecodeError:
         raise Unreadable("This text file is not in UTF-8. Save it again as UTF-8 and retry.") from None
