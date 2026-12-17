@@ -1,0 +1,63 @@
+{
+ "about": "The human translations (OpenAI MMMLU) of 300 sampled MMLU questions, in Hindi and Bengali, broken on purpose in six ways. 587 of the 600 items had no flag before they were broken and are used here; the other 13 were already flagged as they are.",
+ "base": 600,
+ "unflagged": 587,
+ "flagged_as_they_are": 13,
+ "rows": [
+  {
+   "way": "swapped",
+   "name": "The right answer and a wrong option trade places",
+   "items": 520,
+   "rules": "7.3%",
+   "meaning": "76.9%",
+   "both": "78.5%"
+  },
+  {
+   "way": "duplicated",
+   "name": "A wrong option becomes the right answer's text",
+   "items": 520,
+   "rules": "100.0%",
+   "meaning": "5.2%",
+   "both": "100.0%"
+  },
+  {
+   "way": "number",
+   "name": "A number in the question is changed",
+   "items": 130,
+   "rules": "89.2%",
+   "meaning": "0.8%",
+   "both": "89.2%"
+  },
+  {
+   "way": "cut",
+   "name": "The question keeps only its first 40%",
+   "items": 257,
+   "rules": "91.1%",
+   "meaning": "4.3%",
+   "both": "91.1%"
+  },
+  {
+   "way": "other",
+   "name": "The question is replaced by another item's",
+   "items": 587,
+   "rules": "34.9%",
+   "meaning": "99.3%",
+   "both": "99.3%"
+  },
+  {
+   "way": "garbled",
+   "name": "The question becomes one word, repeated",
+   "items": 587,
+   "rules": "98.5%",
+   "meaning": "93.2%",
+   "both": "99.3%"
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "sent": 0,
+  "tokens": 0,
+  "known": 16314,
+  "borrowed": 0
+ }
+}

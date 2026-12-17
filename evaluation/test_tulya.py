@@ -18,6 +18,9 @@ import server  # noqa: E402
 from tulya import param2  # noqa: E402
 from tulya.figures import compare_figures, figures, missing_from  # noqa: E402
 from tulya.languages import LANGUAGES, detect  # noqa: E402
+from tulya.bench import Item, Pair, audit_pairs  # noqa: E402
+from tulya.bench import rules as bench_rules  # noqa: E402
+from tulya.bench.items import Found  # noqa: E402
 from tulya.pib import release_id  # noqa: E402
 from tulya.readers import Unreadable, read_file  # noqa: E402
 from tulya.segment import Point, points_from_text, split_sentences, text_of  # noqa: E402
@@ -240,19 +243,103 @@ def test_the_sites_own_key_is_rationed(web, monkeypatch):
     assert new.status_code == 503 and new.json()["code"] == "share"
 
 
-def words(path: Path) -> dict[str, str]:
-    return dict(re.findall(r'"([\w. ]+)": "((?:[^"\\]|\\.)*)"', path.read_text(encoding="utf-8")))
+def test_every_text_the_pages_ask_for_exists():
+    """The pages name their texts by key; a missing key would show as an error to a visitor."""
+    english = set(re.findall(r'"([\w. ]+)": "', (ROOT / "src" / "web" / "strings.js").read_text(encoding="utf-8")))
+    for path in (ROOT / "src" / "web").glob("*.js"):
+        for key in re.findall(r'\bt\("([\w.]+)"', path.read_text(encoding="utf-8")):
+            assert key in english, (path.name, key)
 
 
-@pytest.mark.parametrize("code", ["hi", "mr", "bn", "ta"])
-def test_no_language_of_the_interface_leaves_anything_out(code):
-    """Tulya would be a poor advertisement for itself otherwise."""
-    english, other = words(ROOT / "src" / "web" / "strings.js"), words(ROOT / "src" / "web" / "words" / f"{code}.js")
-    assert {k for k in english if not k.endswith(".1") or k.startswith(("how", "limit"))} <= set(other)
-    assert set(other) - set(english) <= {"left.out.1", "verdict.gap.1"}
-    for key, text in other.items():
-        if key in english and not key.endswith(".1"):
-            assert set(re.findall(r"{\w+}", text)) == set(re.findall(r"{\w+}", english[key])), key
+# ------------------------------------------------------------------ translated benchmarks
+
+def pair(question, options, answer, tr_question, tr_options, language="hi"):
+    return Pair(f"test-{language}:0", Item.of(question, options, answer), Item.of(tr_question, tr_options, answer), language)
+
+
+def kinds(found):
+    return {(i.kind, i.level) for i in found.issues}
+
+
+@pytest.mark.parametrize(("item", "expected"), [
+    # Two options became one text; the right answer is one of them.
+    (pair("Which is not supranational?", ["UN", "NATO", "ASEAN", "PLO"], 0, "कौन सा सुपरनेशनल नहीं है?",
+          ["संयुक्त राष्ट्र", "संयुक्त राष्ट्र", "आसियान", "पीएलओ"]), {("key-collapsed", "broken")}),
+    # The same, between two wrong options.
+    (pair("Which is not supranational?", ["UN", "NATO", "ASEAN", "PLO"], 3, "कौन सा सुपरनेशनल नहीं है?",
+          ["संयुक्त राष्ट्र", "संयुक्त राष्ट्र", "आसियान", "पीएलओ"]), {("collapsed", "weakened")}),
+    # A spreadsheet turned fractions into dates.
+    (pair("What is the ratio?", ["1/1", "5/4", "5/3", "10/5"], 1, "अनुपात क्या है?", ["1-Jan", "4-May", "3-May", "5-Oct"]),
+     {("date", "broken"), ("date", "weakened")}),
+    # A number of the question went missing; a single digit written as a word is only worth a look.
+    (pair("A survey of 120 graduates found 32 unhappy.", ["88", "32", "120", "None"], 1, "स्नातकों के सर्वेक्षण में 32 नाखुश पाए गए।",
+          ["88", "32", "120", "कोई नहीं"]), set()),
+    (pair("A survey of 120 graduates found 32 unhappy.", ["Most", "Some", "Few", "None"], 1, "स्नातकों के सर्वेक्षण में बत्तीस नाखुश पाए गए।",
+          ["अधिकांश", "कुछ", "थोड़े", "कोई नहीं"]), {("figure", "broken")}),
+    (pair("It took 5 days to heal.", ["Yes", "No", "Maybe", "Never"], 0, "ठीक होने में पांच दिन लगे।",
+          ["हाँ", "नहीं", "शायद", "कभी नहीं"]), {("figure", "check")}),
+    # The translation went round in circles.
+    (pair("What did the poet want to say about America?", ["A", "B", "C", "D"], 0,
+          "कवि कवि कवि कवि कवि कवि", ["A", "B", "C", "D"]), {("garbled", "broken")}),
+    # A passage question whose translation stops half way.
+    (pair("This question refers to the following information. " + "A long passage about trade and empire. " * 8 + "Which trend does it show?",
+          ["Trade", "War", "Faith", "Art"], 0, "यह प्रश्न निम्नलिखित जानकारी से संबंधित है।", ["व्यापार", "युद्ध", "आस्था", "कला"]), {("cut", "broken")}),
+    # A different number of options.
+    (pair("Which memory?", ["SRAM", "DRAM", "Both SRAM and DRAM"], 1, "कौन सी मेमोरी?", ["एसआरएएम", "डीआरएएम", "दोनों", "नान"]),
+     {("count", "broken")}),
+])
+def test_rules_find_what_breaks_a_translated_question(item, expected):
+    found = Found()
+    bench_rules.check(item, found)
+    assert {(k, level) for k, level in kinds(found) if k != "english"} == expected
+
+
+def test_param2_sees_options_that_traded_places():
+    """Real translated items with the right answer swapped for a wrong one. Built from the shipped
+    vectors of the audited sample: no key, no network. On 520 such items the audit finds 78.5%."""
+    param2.cache.preload(ROOT / "evaluation" / "bench_vectors.npz")
+    broken = []
+    for name in ("openai-hi", "openai-bn", "sarvam-hi"):
+        sample = json.loads((ROOT / "src" / "data" / "bench" / "sets" / f"{name}.json").read_text(encoding="utf-8"))
+        for e in (e for found in sample["examples"].values() for e in found):
+            texts = [e["english"]["question"], *e["english"]["options"], e["translated"]["question"], *e["translated"]["options"]]
+            options = list(e["translated"]["options"])
+            wordy = all(len(o.split()) >= 2 for o in e["english"]["options"]) and len(set(options)) == len(options)
+            if wordy and not param2.count_unknown(texts):
+                swap = (e["answer"] + 1) % len(options)
+                options[e["answer"]], options[swap] = options[swap], options[e["answer"]]
+                broken.append(Pair(f"test-{name}", Item.of(e["english"]["question"], e["english"]["options"], e["answer"]),
+                                   Item.of(e["translated"]["question"], options, e["answer"]), name.split("-")[1]))
+    broken = broken[:20]
+    assert len(broken) >= 8, "the shipped vectors cover the audited sample"
+    found = [v for v in audit_pairs(broken, use_model=True) if any(i.kind == "order" for i in v.issues)]
+    assert len(found) >= 0.6 * len(broken)
+
+
+def test_the_audited_benchmarks_are_served(web):
+    index = web.get("/api/bench").json()
+    assert len(index["sets"]) == 12 and {s["source"] for s in index["sets"]} == {"sarvam", "openai"}
+    tamil = web.get("/api/bench/sarvam-ta").json()
+    assert tamil["broken_subjects"]["moral_scenarios"] == 895
+    assert web.get("/api/bench/evaluation").status_code == 200
+    for name in ["../index", "sarvam-xx", "drop table", "x" * 40]:
+        assert web.get(f"/api/bench/{name}").status_code == 404
+
+
+def test_an_audit_request_is_checked_before_any_model_call(web):
+    item = {"english": {"question": "Q?", "options": ["a", "b"], "answer": 5}, "translated": {"question": "प्र?", "options": ["क", "ख"]}}
+    for body, says in [({"items": [item]}, "right answer"), ({"items": []}, "at least one item"),
+                       ({"items": [dict(item, english={**item["english"], "answer": 0})] * 51}, "up to 50"),
+                       ({"items": [dict(item, english={**item["english"], "answer": 0, "options": ["a"]})]}, "two options")]:
+        reply = web.post("/api/audit", json=body)
+        assert reply.status_code == 422 and says in reply.json()["detail"], (says, reply.json())
+
+
+def test_an_audit_without_a_key_says_so(web):
+    item = {"english": {"question": "Which planet is red?", "options": ["Mars", "Venus"], "answer": 0},
+            "translated": {"question": "कौन सा ग्रह लाल है?", "options": ["मंगल", "शुक्र"]}, "language": "hi"}
+    reply = web.post("/api/audit", json={"items": [item]})
+    assert reply.status_code == 503 and reply.json()["code"] in ("no_key", "share")
 
 
 # ------------------------------------------------------------------ the rule of the Embeddathon

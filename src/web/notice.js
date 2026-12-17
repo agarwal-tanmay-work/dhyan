@@ -16,7 +16,7 @@ export async function notice(id, code) {
   return [
     h("div", { class: "wrap" },
       h("div", { class: "page-head" },
-        h("a", { class: "crumb quiet", href: "#/" }, `← ${t("back")}`),
+        h("a", { class: "crumb quiet", href: "#/notices" }, `← ${t("back")}`),
         h("h1", { lang: "en" }, report.title),
         h("p", { class: "quiet" }, `${report.date} · `, h("a", { href: report.link, target: "_blank", rel: "noopener" }, t("source.original")), " · ",
           h("a", { href: version.link, target: "_blank", rel: "noopener" }, t("source.version", { language: spoken(current) })))),

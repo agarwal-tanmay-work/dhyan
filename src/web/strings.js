@@ -1,17 +1,12 @@
 // Every word the interface says. Plain language, one entry per sentence.
 
 import { setNaming } from "./languages.js";
-import bn from "./words/bn.js";
-import hi from "./words/hi.js";
-import mr from "./words/mr.js";
-import ta from "./words/ta.js";
 
-export const INTERFACE = { en: "English", hi: "हिन्दी", mr: "मराठी", bn: "বাংলা", ta: "தமிழ்" };
 
 const EN = {
-  "title": "Tulya: does every language get the whole story?",
+  "title": "Tulya: is a translated benchmark still the same test?",
   "skip": "Skip to the content",
-  "nav.label": "Main", "nav.home": "Notices", "nav.check": "Check a translation", "nav.results": "How well it works",
+  "nav.label": "Main", "nav.bench": "Benchmarks", "nav.audit": "Check a question", "nav.method": "How it works", "nav.notices": "Notices",
   "nav.language": "Language of this page",
   "back": "All notices",
   "broken": "This page did not load", "broken.text": "Please check the connection and try again.",
@@ -113,24 +108,14 @@ const EN = {
   "foot.credit": "Notices: Press Information Bureau, Government of India. Test set: IN22-Gen by AI4Bharat, CC BY 4.0. Type: Anek by Ek Type, and Noto, SIL Open Font License.",
 };
 
-const WORDS = { en: EN, bn, hi, mr, ta };
-let now = "en";
-
-export const language = () => now;
-
-/** Switch the interface, and remember the choice on this device. */
-export function setLanguage(code) {
-  now = WORDS[code] ? code : "en";
-  setNaming(now);
-  try { localStorage.setItem("tulya.language", now); } catch { /* private window */ }
-}
-
-try { setLanguage(localStorage.getItem("tulya.language") || "en"); } catch { setLanguage("en"); }
+/** The interface speaks English; the texts it shows keep their own languages. */
+export const language = () => "en";
+setNaming("en");
 
 /** A sentence of the interface, with {names} filled in. */
 export function t(key, values = {}) {
   const pick = (words) => (values.n === 1 && words[`${key}.1`]) || words[key];
-  const text = pick(WORDS[now]) || pick(EN);
+  const text = pick(EN);
   if (text === undefined) throw new Error(`No text for ${key}`);
   return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
 }

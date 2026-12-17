@@ -130,7 +130,7 @@ export async function home() {
   const [wrong, list] = slipList(slips);
   const full = Object.values(sum).filter((s) => share(s) >= 99).length;
   return [
-    h("section", { class: "hero wrap" },
+    h("section", { class: "wrap" },
       h("div", { class: "hero-head" },
         h("h1", {}, t("home.title")),
         h("div", {}, h("p", { class: "lead" }, t("home.lead")),

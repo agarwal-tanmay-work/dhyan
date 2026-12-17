@@ -9,6 +9,7 @@ Param 2, and only for sentences it has not seen before.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import time
 from collections import defaultdict, deque
@@ -19,12 +20,15 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+from typing import Annotated
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from tulya import memory, param2, pib, report, segment  # noqa: E402
+from tulya.bench import Item, Pair, audit_pairs  # noqa: E402
+from tulya.bench.audit import card  # noqa: E402
 from tulya.check import Version  # noqa: E402
 from tulya.languages import LANGUAGES, detect  # noqa: E402
 from tulya.readers import Unreadable, read_file  # noqa: E402
@@ -33,6 +37,8 @@ MAX_VERSIONS = 22
 MAX_POINTS = 1200                # sentences in one check, all versions together
 MAX_LETTERS = 250_000
 MAX_FILE = 4_000_000             # bytes
+MAX_AUDIT = 50                   # benchmark items in one audit request
+BENCH = HERE / "data" / "bench"
 CHECKS_PER_TEN_MINUTES = 30      # per visitor
 
 # The site's own key is shared by every visitor, so its use is rationed. A visitor's own key
@@ -59,6 +65,29 @@ class LinkRequest(BaseModel):
     link: str = Field(max_length=400)
 
 
+Option = Annotated[str, StringConstraints(max_length=1200)]
+
+
+class Question(BaseModel):
+    question: str = Field(max_length=6000)
+    options: list[Option] = Field(min_length=2, max_length=10)
+
+
+class Original(Question):
+    answer: int = Field(ge=0, le=9)
+
+
+class AuditItem(BaseModel):
+    english: Original
+    translated: Question
+    language: str = Field(default="", max_length=8)
+
+
+class AuditRequest(BaseModel):
+    items: list[AuditItem] = Field(min_length=1, max_length=MAX_AUDIT)
+    key: str = Field(default="", max_length=200)
+
+
 @app.exception_handler(RequestValidationError)
 async def plain_words(_: Request, error: RequestValidationError) -> JSONResponse:
     """Say what was wrong with a request in a sentence, not as a list of field errors."""
@@ -70,10 +99,20 @@ async def plain_words(_: Request, error: RequestValidationError) -> JSONResponse
         message = "That link is too long to be a PIB press release link."
     elif kind == "string_too_long":
         message = f"One of the texts is longer than {MAX_LETTERS:,} letters. Please check a shorter part."
+    elif kind == "too_long" and "items" in place:
+        message = f"Tulya audits up to {MAX_AUDIT} items at once."
+    elif kind == "too_long" and "options" in place:
+        message = "An item can have at most 10 options."
+    elif kind == "too_short" and "options" in place:
+        message = "An item needs at least two options."
     elif kind == "too_long":
         message = f"Tulya compares up to {MAX_VERSIONS} translations at once."
+    elif kind == "too_short" and "items" in place:
+        message = "Send at least one item to audit."
     elif kind == "too_short":
         message = "Tulya needs an original and at least one translation."
+    elif kind in ("greater_than_equal", "less_than_equal") and "answer" in place:
+        message = "The right answer must be one of the options."
     else:
         message = "Tulya could not read this request."
     return JSONResponse({"detail": message}, 422)
@@ -181,6 +220,55 @@ def check(body: CheckRequest, request: Request):
     result = report.build(source, versions, memory.shipped())
     result["usage"] = {**usage.__dict__, "seconds": round(time.time() - started, 2)}
     return result
+
+
+# ------------------------------------------------------------------ translated benchmarks
+
+@app.get("/api/bench")
+def bench_index() -> FileResponse:
+    return FileResponse(BENCH / "index.json", media_type="application/json")
+
+
+@app.get("/api/bench/{name}")
+def bench_set(name: str) -> FileResponse:
+    path = BENCH / "evaluation.json" if name == "evaluation" else BENCH / "sets" / f"{name}.json"
+    if not re.fullmatch(r"[a-z]+-[a-z]{2,3}|evaluation", name) or not path.exists():
+        raise HTTPException(404, "Tulya has not audited a benchmark of this name.")
+    return FileResponse(path, media_type="application/json")
+
+
+@app.post("/api/audit")
+def audit(body: AuditRequest, request: Request):
+    """Audit translated multiple-choice items against their English originals."""
+    who = _visitor(request)
+    _slow_down(who)
+    pairs = []
+    for k, item in enumerate(body.items, start=1):
+        english, translated = item.english, item.translated
+        if english.answer >= len(english.options):
+            raise HTTPException(422, f"Item {k}: the right answer must be one of its options.")
+        if not english.question.strip() or not translated.question.strip():
+            raise HTTPException(422, f"Item {k}: the question is empty.")
+        language = item.language if item.language in LANGUAGES else (detect(translated.question) or "hi")
+        pairs.append(Pair(f"item-{language}:{k}", Item.of(english.question, english.options, english.answer),
+                          Item.of(translated.question, translated.options, english.answer), language))
+
+    key = body.key.strip() or None
+    texts = [t for p in pairs for t in (p.english.question, *p.english.options, p.translated.question, *p.translated.options)]
+    if key is None and param2.count_unknown(texts) > 0 and not _share_left(who):
+        return JSONResponse({"code": "share", "sentences": param2.count_unknown(texts),
+                             "reason": "This site's share of Param 2 credits for today is used up."}, 503)
+    usage, started = param2.Usage(), time.time()
+    try:
+        verdicts = audit_pairs(pairs, use_model=True, why="audit: a visitor's item", api_key=key, usage=usage)
+    except param2.ModelUnavailable as problem:
+        return JSONResponse({"code": problem.code, "reason": problem.reason, "sentences": problem.sentences}, 503)
+    finally:
+        if key is None:
+            _spent[who] += usage.tokens
+            _spent[""] += usage.tokens
+    return {"items": [card(p, v) for p, v in zip(pairs, verdicts, strict=True)],
+            "usage": {**usage.__dict__, "seconds": round(time.time() - started, 2)}}
 
 
 @app.post("/api/pib")

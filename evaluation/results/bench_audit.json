@@ -1,0 +1,818 @@
+{
+ "sample": {
+  "size": 300,
+  "seed": 2026,
+  "longest_question": 1000
+ },
+ "sources": {
+  "sarvam": {
+   "name": "Sarvam mmlu-indic",
+   "how": "machine translation",
+   "link": "https://huggingface.co/datasets/sarvamai/mmlu-indic"
+  },
+  "openai": {
+   "name": "OpenAI MMMLU",
+   "how": "professional human translation",
+   "link": "https://huggingface.co/datasets/openai/MMMLU"
+  }
+ },
+ "notes": {
+  "key-collapsed": "The right answer now reads the same as a wrong one.",
+  "collapsed": "Two wrong options now read the same: one distractor is lost.",
+  "same-meaning": "Two options mean the same in the translation, though they differ in English.",
+  "order": "An option was translated from a different English option: the answer key may point to the wrong one.",
+  "figure": "A number in the English is missing from the translation.",
+  "date": "A spreadsheet turned a fraction into a date: 5/4 became 4-May.",
+  "garbled": "The translation repeats itself instead of saying what the English says.",
+  "cut": "The translation is far shorter than usual: part of it is likely missing.",
+  "drift": "The translated question is unusually far in meaning from the English.",
+  "english": "An option was left in English.",
+  "count": "The translation has a different number of options.",
+  "empty": "A field of the translation is empty."
+ },
+ "sets": [
+  {
+   "id": "sarvam-hi",
+   "source": "sarvam",
+   "language": "hi",
+   "rules": {
+    "items": 14042,
+    "broken": 759,
+    "weakened": 33,
+    "check": 108,
+    "clean": 13142,
+    "kinds": {
+     "figure": 675,
+     "cut": 410,
+     "english": 38,
+     "collapsed": 31,
+     "key-collapsed": 30,
+     "garbled": 14,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 570,
+     "cut:broken": 410,
+     "figure:check": 103,
+     "english:check": 84,
+     "collapsed:weakened": 31,
+     "key-collapsed:broken": 31,
+     "garbled:broken": 14,
+     "figure:weakened": 10,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 9,
+    "weakened": 0,
+    "check": 6,
+    "clean": 285,
+    "kinds": {
+     "figure": 8,
+     "english": 3,
+     "cut": 3,
+     "drift": 1,
+     "key-collapsed": 1
+    },
+    "by_level": {
+     "figure:broken": 5,
+     "english:check": 4,
+     "figure:check": 3,
+     "cut:broken": 3,
+     "drift:check": 1,
+     "key-collapsed:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 214,
+    "high_school_us_history": 187,
+    "high_school_european_history": 157,
+    "professional_law": 37,
+    "econometrics": 34,
+    "college_computer_science": 21,
+    "high_school_computer_science": 16,
+    "": 10
+   }
+  },
+  {
+   "id": "sarvam-bn",
+   "source": "sarvam",
+   "language": "bn",
+   "rules": {
+    "items": 14042,
+    "broken": 1023,
+    "weakened": 70,
+    "check": 166,
+    "clean": 12783,
+    "kinds": {
+     "figure": 984,
+     "cut": 426,
+     "garbled": 131,
+     "collapsed": 34,
+     "english": 33,
+     "key-collapsed": 27,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 765,
+     "cut:broken": 426,
+     "figure:check": 192,
+     "garbled:broken": 133,
+     "english:check": 81,
+     "figure:weakened": 55,
+     "collapsed:weakened": 34,
+     "key-collapsed:broken": 28,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 10,
+    "weakened": 0,
+    "check": 7,
+    "clean": 283,
+    "kinds": {
+     "figure": 11,
+     "cut": 5,
+     "english": 2,
+     "drift": 2
+    },
+    "by_level": {
+     "figure:check": 6,
+     "cut:broken": 5,
+     "figure:broken": 5,
+     "english:check": 3,
+     "drift:check": 2
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 222,
+    "high_school_us_history": 191,
+    "professional_law": 169,
+    "high_school_european_history": 157,
+    "professional_medicine": 50,
+    "econometrics": 34,
+    "college_computer_science": 21,
+    "professional_accounting": 16
+   }
+  },
+  {
+   "id": "sarvam-gu",
+   "source": "sarvam",
+   "language": "gu",
+   "rules": {
+    "items": 14042,
+    "broken": 912,
+    "weakened": 26,
+    "check": 127,
+    "clean": 12977,
+    "kinds": {
+     "figure": 816,
+     "cut": 380,
+     "garbled": 113,
+     "english": 35,
+     "collapsed": 22,
+     "key-collapsed": 15,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 692,
+     "cut:broken": 380,
+     "figure:check": 122,
+     "garbled:broken": 115,
+     "english:check": 81,
+     "collapsed:weakened": 22,
+     "key-collapsed:broken": 15,
+     "figure:weakened": 13,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 6,
+    "weakened": 0,
+    "check": 8,
+    "clean": 286,
+    "kinds": {
+     "figure": 6,
+     "drift": 3,
+     "english": 3,
+     "cut": 3,
+     "garbled": 1
+    },
+    "by_level": {
+     "english:check": 6,
+     "drift:check": 3,
+     "figure:check": 3,
+     "cut:broken": 3,
+     "figure:broken": 3,
+     "garbled:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 220,
+    "high_school_us_history": 189,
+    "professional_law": 158,
+    "high_school_european_history": 156,
+    "econometrics": 33,
+    "professional_medicine": 20,
+    "college_computer_science": 19,
+    "high_school_computer_science": 14
+   }
+  },
+  {
+   "id": "sarvam-kn",
+   "source": "sarvam",
+   "language": "kn",
+   "rules": {
+    "items": 14042,
+    "broken": 1915,
+    "weakened": 77,
+    "check": 103,
+    "clean": 11947,
+    "kinds": {
+     "figure": 963,
+     "collapsed": 925,
+     "key-collapsed": 915,
+     "cut": 381,
+     "garbled": 163,
+     "english": 33,
+     "count": 10
+    },
+    "by_level": {
+     "collapsed:weakened": 927,
+     "key-collapsed:broken": 916,
+     "figure:broken": 781,
+     "cut:broken": 381,
+     "garbled:broken": 164,
+     "figure:check": 127,
+     "figure:weakened": 94,
+     "english:check": 81,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 31,
+    "weakened": 2,
+    "check": 5,
+    "clean": 262,
+    "kinds": {
+     "key-collapsed": 19,
+     "collapsed": 18,
+     "figure": 12,
+     "garbled": 3,
+     "english": 2,
+     "cut": 2,
+     "drift": 1
+    },
+    "by_level": {
+     "key-collapsed:broken": 19,
+     "collapsed:weakened": 18,
+     "figure:broken": 7,
+     "english:check": 5,
+     "figure:weakened": 4,
+     "figure:check": 3,
+     "garbled:broken": 3,
+     "cut:broken": 2,
+     "drift:check": 1
+    }
+   },
+   "broken_subjects": {
+    "moral_scenarios": 895,
+    "high_school_world_history": 219,
+    "professional_law": 211,
+    "high_school_us_history": 190,
+    "high_school_european_history": 157,
+    "professional_medicine": 35,
+    "econometrics": 33,
+    "professional_accounting": 23
+   }
+  },
+  {
+   "id": "sarvam-ml",
+   "source": "sarvam",
+   "language": "ml",
+   "rules": {
+    "items": 14042,
+    "broken": 1248,
+    "weakened": 27,
+    "check": 217,
+    "clean": 12550,
+    "kinds": {
+     "figure": 1181,
+     "cut": 491,
+     "garbled": 235,
+     "english": 40,
+     "collapsed": 23,
+     "key-collapsed": 18,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 947,
+     "cut:broken": 491,
+     "garbled:broken": 239,
+     "figure:check": 236,
+     "english:check": 92,
+     "collapsed:weakened": 23,
+     "key-collapsed:broken": 20,
+     "figure:weakened": 19,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 10,
+    "weakened": 0,
+    "check": 11,
+    "clean": 279,
+    "kinds": {
+     "figure": 13,
+     "drift": 5,
+     "english": 3,
+     "cut": 2,
+     "garbled": 1
+    },
+    "by_level": {
+     "figure:broken": 8,
+     "english:check": 6,
+     "figure:check": 5,
+     "drift:check": 5,
+     "cut:broken": 2,
+     "garbled:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "professional_law": 389,
+    "high_school_world_history": 226,
+    "high_school_us_history": 196,
+    "high_school_european_history": 158,
+    "professional_medicine": 47,
+    "moral_scenarios": 40,
+    "econometrics": 34,
+    "college_computer_science": 20
+   }
+  },
+  {
+   "id": "sarvam-mr",
+   "source": "sarvam",
+   "language": "mr",
+   "rules": {
+    "items": 14042,
+    "broken": 916,
+    "weakened": 52,
+    "check": 125,
+    "clean": 12949,
+    "kinds": {
+     "figure": 867,
+     "cut": 390,
+     "garbled": 57,
+     "english": 32,
+     "key-collapsed": 26,
+     "collapsed": 26,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 702,
+     "cut:broken": 390,
+     "figure:check": 137,
+     "english:check": 71,
+     "garbled:broken": 59,
+     "figure:weakened": 42,
+     "collapsed:weakened": 28,
+     "key-collapsed:broken": 26,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 9,
+    "weakened": 2,
+    "check": 6,
+    "clean": 283,
+    "kinds": {
+     "figure": 10,
+     "english": 3,
+     "cut": 3,
+     "same-meaning": 1,
+     "drift": 1
+    },
+    "by_level": {
+     "figure:broken": 6,
+     "english:check": 4,
+     "figure:check": 3,
+     "cut:broken": 3,
+     "same-meaning:weakened": 1,
+     "drift:check": 1,
+     "figure:weakened": 1
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 215,
+    "high_school_us_history": 181,
+    "high_school_european_history": 162,
+    "professional_law": 127,
+    "professional_medicine": 45,
+    "econometrics": 33,
+    "college_computer_science": 19,
+    "high_school_computer_science": 15
+   }
+  },
+  {
+   "id": "sarvam-or",
+   "source": "sarvam",
+   "language": "or",
+   "rules": {
+    "items": 14042,
+    "broken": 1283,
+    "weakened": 58,
+    "check": 143,
+    "clean": 12558,
+    "kinds": {
+     "figure": 1216,
+     "cut": 644,
+     "garbled": 94,
+     "english": 40,
+     "collapsed": 20,
+     "key-collapsed": 20,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 1015,
+     "cut:broken": 644,
+     "figure:check": 160,
+     "garbled:broken": 94,
+     "english:check": 87,
+     "figure:weakened": 82,
+     "key-collapsed:broken": 21,
+     "collapsed:weakened": 20,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 14,
+    "weakened": 0,
+    "check": 10,
+    "clean": 276,
+    "kinds": {
+     "figure": 16,
+     "english": 3,
+     "cut": 3,
+     "drift": 2,
+     "key-collapsed": 1,
+     "garbled": 1
+    },
+    "by_level": {
+     "figure:broken": 9,
+     "figure:check": 7,
+     "english:check": 6,
+     "cut:broken": 3,
+     "drift:check": 2,
+     "key-collapsed:broken": 1,
+     "garbled:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "professional_law": 386,
+    "high_school_world_history": 225,
+    "high_school_us_history": 198,
+    "high_school_european_history": 159,
+    "professional_medicine": 67,
+    "econometrics": 32,
+    "professional_accounting": 24,
+    "college_computer_science": 21
+   }
+  },
+  {
+   "id": "sarvam-pa",
+   "source": "sarvam",
+   "language": "pa",
+   "rules": {
+    "items": 14042,
+    "broken": 922,
+    "weakened": 22,
+    "check": 120,
+    "clean": 12978,
+    "kinds": {
+     "figure": 784,
+     "cut": 387,
+     "garbled": 150,
+     "english": 35,
+     "collapsed": 22,
+     "key-collapsed": 20,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 660,
+     "cut:broken": 387,
+     "garbled:broken": 152,
+     "figure:check": 123,
+     "english:check": 82,
+     "collapsed:weakened": 22,
+     "key-collapsed:broken": 21,
+     "count:broken": 10,
+     "figure:weakened": 7
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 13,
+    "weakened": 0,
+    "check": 7,
+    "clean": 280,
+    "kinds": {
+     "figure": 9,
+     "cut": 4,
+     "english": 3,
+     "garbled": 3,
+     "drift": 3,
+     "key-collapsed": 1
+    },
+    "by_level": {
+     "english:check": 6,
+     "figure:broken": 5,
+     "figure:check": 4,
+     "cut:broken": 4,
+     "garbled:broken": 3,
+     "drift:check": 3,
+     "key-collapsed:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 228,
+    "high_school_us_history": 181,
+    "high_school_european_history": 158,
+    "professional_law": 135,
+    "econometrics": 33,
+    "college_computer_science": 23,
+    "professional_medicine": 17,
+    "high_school_computer_science": 16
+   }
+  },
+  {
+   "id": "sarvam-ta",
+   "source": "sarvam",
+   "language": "ta",
+   "rules": {
+    "items": 14042,
+    "broken": 1880,
+    "weakened": 43,
+    "check": 138,
+    "clean": 11981,
+    "kinds": {
+     "collapsed": 935,
+     "key-collapsed": 928,
+     "figure": 855,
+     "cut": 378,
+     "garbled": 170,
+     "english": 37,
+     "count": 10
+    },
+    "by_level": {
+     "collapsed:weakened": 935,
+     "key-collapsed:broken": 929,
+     "figure:broken": 709,
+     "cut:broken": 378,
+     "garbled:broken": 171,
+     "figure:check": 142,
+     "english:check": 89,
+     "figure:weakened": 16,
+     "count:broken": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 30,
+    "weakened": 0,
+    "check": 8,
+    "clean": 262,
+    "kinds": {
+     "key-collapsed": 20,
+     "collapsed": 18,
+     "figure": 10,
+     "english": 3,
+     "cut": 3,
+     "drift": 3,
+     "garbled": 1
+    },
+    "by_level": {
+     "key-collapsed:broken": 20,
+     "collapsed:weakened": 18,
+     "english:check": 6,
+     "figure:broken": 6,
+     "figure:check": 4,
+     "cut:broken": 3,
+     "drift:check": 3,
+     "garbled:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "moral_scenarios": 895,
+    "professional_law": 229,
+    "high_school_world_history": 220,
+    "high_school_us_history": 184,
+    "high_school_european_history": 157,
+    "econometrics": 34,
+    "professional_medicine": 22,
+    "college_computer_science": 16
+   }
+  },
+  {
+   "id": "sarvam-te",
+   "source": "sarvam",
+   "language": "te",
+   "rules": {
+    "items": 14042,
+    "broken": 912,
+    "weakened": 24,
+    "check": 110,
+    "clean": 12996,
+    "kinds": {
+     "figure": 767,
+     "cut": 361,
+     "garbled": 161,
+     "english": 39,
+     "collapsed": 23,
+     "key-collapsed": 19,
+     "count": 10
+    },
+    "by_level": {
+     "figure:broken": 660,
+     "cut:broken": 361,
+     "garbled:broken": 166,
+     "figure:check": 111,
+     "english:check": 91,
+     "collapsed:weakened": 23,
+     "key-collapsed:broken": 19,
+     "count:broken": 10,
+     "figure:weakened": 6
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 10,
+    "weakened": 1,
+    "check": 7,
+    "clean": 282,
+    "kinds": {
+     "figure": 10,
+     "english": 3,
+     "cut": 3,
+     "drift": 1,
+     "key-collapsed": 1,
+     "collapsed": 1,
+     "garbled": 1
+    },
+    "by_level": {
+     "english:check": 6,
+     "figure:check": 5,
+     "figure:broken": 5,
+     "cut:broken": 3,
+     "drift:check": 1,
+     "key-collapsed:broken": 1,
+     "collapsed:weakened": 1,
+     "garbled:broken": 1
+    }
+   },
+   "broken_subjects": {
+    "high_school_world_history": 224,
+    "high_school_us_history": 185,
+    "professional_law": 160,
+    "high_school_european_history": 160,
+    "econometrics": 33,
+    "professional_medicine": 20,
+    "college_computer_science": 18,
+    "high_school_computer_science": 13
+   }
+  },
+  {
+   "id": "openai-hi",
+   "source": "openai",
+   "language": "hi",
+   "rules": {
+    "items": 14042,
+    "broken": 49,
+    "weakened": 31,
+    "check": 143,
+    "clean": 13819,
+    "kinds": {
+     "figure": 94,
+     "english": 76,
+     "collapsed": 25,
+     "date": 22,
+     "key-collapsed": 19
+    },
+    "by_level": {
+     "english:check": 180,
+     "figure:check": 79,
+     "date:weakened": 28,
+     "collapsed:weakened": 25,
+     "figure:broken": 20,
+     "key-collapsed:broken": 19,
+     "figure:weakened": 11,
+     "date:broken": 11
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 3,
+    "weakened": 1,
+    "check": 7,
+    "clean": 289,
+    "kinds": {
+     "figure": 4,
+     "english": 3,
+     "date": 3,
+     "key-collapsed": 1,
+     "collapsed": 1
+    },
+    "by_level": {
+     "english:check": 9,
+     "figure:check": 4,
+     "date:weakened": 3,
+     "date:broken": 2,
+     "key-collapsed:broken": 1,
+     "collapsed:weakened": 1
+    }
+   },
+   "broken_subjects": {
+    "professional_law": 8,
+    "college_mathematics": 7,
+    "astronomy": 4,
+    "college_physics": 4,
+    "formal_logic": 4,
+    "elementary_mathematics": 2,
+    "marketing": 2,
+    "miscellaneous": 2
+   }
+  },
+  {
+   "id": "openai-bn",
+   "source": "openai",
+   "language": "bn",
+   "rules": {
+    "items": 14042,
+    "broken": 77,
+    "weakened": 22,
+    "check": 105,
+    "clean": 13838,
+    "kinds": {
+     "figure": 112,
+     "english": 68,
+     "date": 25,
+     "key-collapsed": 15,
+     "collapsed": 10
+    },
+    "by_level": {
+     "english:check": 147,
+     "figure:broken": 55,
+     "figure:check": 52,
+     "date:weakened": 31,
+     "figure:weakened": 26,
+     "key-collapsed:broken": 15,
+     "date:broken": 12,
+     "collapsed:weakened": 10
+    }
+   },
+   "sample": {
+    "items": 300,
+    "broken": 2,
+    "weakened": 0,
+    "check": 6,
+    "clean": 292,
+    "kinds": {
+     "english": 3,
+     "date": 3,
+     "figure": 2,
+     "drift": 1
+    },
+    "by_level": {
+     "english:check": 9,
+     "date:weakened": 3,
+     "figure:check": 2,
+     "date:broken": 2,
+     "drift:check": 1
+    }
+   },
+   "broken_subjects": {
+    "professional_law": 18,
+    "elementary_mathematics": 8,
+    "college_mathematics": 7,
+    "college_physics": 4,
+    "professional_psychology": 4,
+    "high_school_psychology": 3,
+    "high_school_statistics": 3,
+    "high_school_us_history": 3
+   }
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "sent": 0,
+  "tokens": 0,
+  "known": 32351,
+  "borrowed": 0
+ }
+}
