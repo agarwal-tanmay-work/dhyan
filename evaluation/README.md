@@ -1,6 +1,18 @@
 # How we tested Tulya
 
-Tulya has two parts. **The benchmark audit** checks translated multiple-choice tests (the main product). **The notices check** finds what a translated government notice leaves out (its first use). Both are tested here.
+Tulya has three parts: **Dhyan**, a listening layer for AI call centres, and two audits built on the same engine. **The benchmark audit** checks translated multiple-choice tests (the main product). **The notices check** finds what a translated government notice leaves out (its first use). Both are tested here.
+
+## Part 0: Dhyan, the listening layer
+
+| File | What it does | Needs a key? |
+|---|---|---|
+| `dhyan_turns.json` | 70 caller turns written by us in 13 languages, each with the route a supervisor would expect | — |
+| `dhyan_eval.py` | Routes on those turns; topic routing on real MASSIVE requests in 7 Indian languages from 5 English examples per topic; writes `results/dhyan_eval.json` | For new vectors |
+
+* **Written turns:** 65 of 70 take the expected route. The levels in `src/dhyan/listen.py` were tuned on these turns: this checks the design, not new calls.
+* **MASSIVE (real, not used for tuning):** 64% of requests routed to the right one of 59 topics, against 0.6% for matching words and 1.7% for chance. Taking each language's direction away gives 62% here, so topics use the plain vectors.
+* **Example calls:** the six calls on the site reach their intended final route (a test in `test_tulya.py`, from shipped vectors, no key).
+* **One change after looking:** the Telugu turn ఇక బతకాలని లేదు ("I don't want to live any more") scored highest on distress (0.275) but below the level of 0.36. Distress now also counts when it is the strongest signal at 0.25 or more, because missing it costs most. The written turns still score 65 of 70.
 
 ## Part 1: the benchmark audit
 
@@ -9,7 +21,7 @@ Tulya has two parts. **The benchmark audit** checks translated multiple-choice t
 | `bench_sources.py` | Reads Sarvam `mmlu-indic` (10 languages) and OpenAI `MMMLU` (Hindi, Bengali) from Hugging Face and pairs each row with its English | No |
 | `bench_build.py` | Rule checks on all 168,504 items; rules and Param 2 on a sample of 300 items per set (seed 2026, questions of at most 1,000 characters); writes `src/data/bench/` and `results/bench_audit.json` | Only for new vectors (`--offline` uses `bench_vectors.npz`) |
 | `bench_seeded.py` | Breaks 587 unflagged human translations in six ways and counts what each check finds; writes `results/bench_seeded.json` | No, with `--offline` |
-| `test_tulya.py` | 64 checks of the code, including every rule on hand-made items | No |
+| `test_tulya.py` | 83 checks of the code, including every rule and every route | No |
 
 ### Broken on purpose
 

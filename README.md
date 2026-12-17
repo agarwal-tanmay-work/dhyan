@@ -1,33 +1,121 @@
-# Tulya तुल्य
+# Dhyan ध्यान, built on Tulya तुल्य
 
-**Is a translated benchmark still the same test?**
+**A listening layer for AI call centres and chat agents, in every Indian language.**
 
-Indian-language AI models are measured on tests translated from English: MMLU, ARC and HellaSwag in Hindi, Tamil, Bengali and more. Tulya checks every translated question against its English original and finds the ones that no longer test the same thing: answers that became identical, numbers that went missing, passages cut off half way, options that drifted out of order. The only AI model inside is BharatGen's **Param 2 Embedding**.
+India's support calls are moving to AI agents. Callers speak Hindi, Tamil, Bengali or Hinglish; they get angry, sad, scared, confused, or ask for a person, and a bot that does not notice keeps reading its script. Dhyan sits between the caller and any AI agent. On every turn it hears how the caller feels, notices a call going round in circles, chooses one of 13 routes (from "carry on" to "safety first, hand over now"), and checks every translated reply before the agent speaks it. Other agents plug in through an API or as MCP tools.
 
-![Tulya's front page: a sphere of dots, one per question, with the broken ones in red](extra/screenshots/1-front-page.png)
+The only AI model inside is BharatGen's **Param 2 Embedding**. There is no language model: one set of example phrases, mostly English, works across Indian languages because Param 2 places sentences that mean the same close together, whatever the language. The same engine, Tulya, also audits translated AI benchmarks and government notices (below).
 
-**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 47 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)** · **[Example items to audit](extra/example/benchmark-items.jsonl)**
+![Dhyan's live call: the caller's turns, the strain, the route and its steps](extra/screenshots/11-live-call.png)
+
+**[Try it online](https://tulya-gamma.vercel.app)** · **[Supervisor's desk](https://tulya-gamma.vercel.app/#/desk)** · **[Every route](https://tulya-gamma.vercel.app/#/routes)** · **[All test results](evaluation/README.md)**
 
 ---
 
 ## Contents
 
-1. [What Tulya found](#what-tulya-found)
-2. [Why this matters to BharatGen](#why-this-matters-to-bharatgen)
-3. [Try it](#try-it)
-4. [How it works](#how-it-works)
-5. [Every call to a model](#every-call-to-a-model)
-6. [Does it work?](#does-it-work)
-7. [Ideas we weighed before building](#ideas-we-weighed-before-building)
-8. [Languages tested](#languages-tested)
-9. [What it cannot do](#what-it-cannot-do)
-10. [What comes next](#what-comes-next)
-11. [The same engine on public notices](#the-same-engine-on-public-notices)
-12. [Folders, running your own server, credits](#folders)
+1. [What Dhyan does](#what-dhyan-does)
+2. [Every route](#every-route)
+3. [How it listens](#how-it-listens)
+4. [Plug it into an agent](#plug-it-into-an-agent)
+5. [How well it listens](#how-well-it-listens)
+6. [Tulya: auditing translated benchmarks](#what-tulya-found)
+7. [Every call to a model](#every-call-to-a-model)
+8. [The same engine on public notices](#the-same-engine-on-public-notices)
+
+## What Dhyan does
+
+| Layer | What it gives the agent |
+|---|---|
+| **Feelings, per turn** | Anger, sadness, fear, distress, confusion, satisfaction, in 22 languages and Hinglish, with a score for each |
+| **Needs, per turn** | Wants a person, urgency (fraud, theft, an emergency), abuse |
+| **The call as a whole** | A caller repeating an earlier request; the agent giving the same answer again; strain that builds up turn by turn and fades when things go well |
+| **A route** | What to do next, who takes over (bot, agent, senior agent, emergency desk, trained person) and the steps, in plain words |
+| **Topics** | A company gives a few example phrases per topic, in any language, and callers in every language are routed to them |
+| **Before speaking** | The agent's English reply and its translation are compared point by point and figure by figure: a dropped "within 7 working days" or ₹500 turned into ₹5,000 stops the reply |
+| **The supervisor's desk** | All live calls, sorted by who needs a person first |
+
+![The supervisor's desk: six calls in six languages, sorted by who needs a person first](extra/screenshots/12-supervisor-desk.png)
+
+![Before the agent speaks: a translated reply that dropped a condition and turned 500 into 5000](extra/screenshots/13-before-speaking.png)
+
+## Every route
+
+Routes are checked from the top; the first that fits wins.
+
+| Route | When | Action |
+|---|---|---|
+| Safety first | The caller speaks of ending their life or harming themselves | Stop the script, give the Tele-MANAS helpline (14416), transfer at once to a trained person |
+| Emergency desk | Fraud, theft, a hacked account, a medical emergency | Take the first protective step, transfer ahead of the queue |
+| Hand over now | The caller asks for a person | Transfer without retention offers, pass the history |
+| Empathy, then a senior person | Angry **and** sad | Acknowledge both, apologise once, transfer to someone who can decide exceptions |
+| Reassure and secure | Afraid, without an emergency | Calm, one concrete protective step, offer a person |
+| Escalate | Strain built up, abuse twice, confusion three times, or the bot looping twice | Apologise and transfer with the history |
+| Calm boundary | Abusive, the first time | No reply to insults, one polite boundary |
+| De-escalate | Angry | Acknowledge in the caller's words, apologise once, a concrete next step with a time |
+| Gentle care | Sad | Slow down, warm short sentences, offer a person |
+| Make it simple | Confused, or repeating an earlier request | Shorter sentences, one step at a time, repeat back, offer the caller's language |
+| Change approach | The bot gave the same answer again | Stop repeating; ask what is missing or hand over |
+| Close warmly | Satisfied | Confirm what was done and close |
+| Carry on | Nothing worrying | Continue |
+
+The steps of each route are in [`src/dhyan/routes.py`](src/dhyan/routes.py) and on the [Routes page](https://tulya-gamma.vercel.app/#/routes).
+
+## How it listens
+
+1. **Example phrases, not training.** Each signal is defined by 6 to 10 phrases, mostly English with some Hindi and Hinglish ([`src/dhyan/signals.py`](src/dhyan/signals.py)), plus 17 ordinary support-call turns. Their vectors ship with the app.
+2. **One vector per turn.** Param 2 turns each turn into 2,048 numbers. The usual direction of the turn's language is taken away, so that what the turn says counts, not which language it is in.
+3. **Scores.** For each signal: how close the turn is to its nearest example phrase, minus how close it is to the nearest ordinary turn. A signal counts if its score passes its level **and** is within 0.10 of the strongest signal of that turn, because feelings come mixed and the strongest ones lead. Distress also counts when it is the strongest signal at 0.25 or more: missing it costs most.
+4. **The call as a whole.** A caller turn within 0.80 of an earlier one repeats it; an agent turn within 0.93 of its previous one is the agent going round. Strain adds 2 for anger, 3 for abuse, 2 for a repeat, 1 for sadness, fear or confusion, takes 2 away for satisfaction, and keeps 60% from turn to turn. At 5 the call goes to a person.
+5. **Route.** The first route in the table that fits.
+6. **Topics** are matched to the average vector of each topic's examples, on the plain vectors: on MASSIVE (below) they route better that way.
+
+## Plug it into an agent
+
+**HTTP** (any language, any framework):
+
+```bash
+curl -X POST https://tulya-gamma.vercel.app/api/listen -H "content-type: application/json" \
+  -d '{"turns": [{"speaker": "caller", "text": "मुझे किसी अधिकारी से बात करवाइए"}]}'
+# -> {"now": {"signals": ["wants_human"], "strain": 0.0, "route": {"id": "human", "action": "hand_over", "steps": [...]}}, ...}
+
+curl -X POST https://tulya-gamma.vercel.app/api/reply -H "content-type: application/json" \
+  -d '{"english": "Your refund of Rs 500 ...", "translated": "आपका 5000 रुपये का रिफंड ..."}'
+# -> {"safe": false, "missing": [...], "figures": [{"english": "500", "translated": "5000"}]}
+```
+
+`GET /api/listen/routes` lists every signal and route. A conversation is sent whole each time, so the API keeps no state and scales like any web page.
+
+**MCP** (Claude, agent SDKs, your own agent): `cd src && python -m dhyan.mcp` is a stdio MCP server with three tools, `listen_to_call`, `check_reply` and `list_routes`. The agent that calls them is yours; Dhyan only adds Param 2's ears.
+
+## How well it listens
+
+**Routes on written turns.** We wrote 70 caller turns in 13 languages (Tamil, Bengali, Telugu, Marathi, Kannada, Gujarati, Hindi, Malayalam, Punjabi, Odia, Assamese, Urdu and English), each with the route a support supervisor would expect ([`evaluation/dhyan_turns.json`](evaluation/dhyan_turns.json)). **65 of 70** get it. The levels were tuned on these same turns, so this shows the routes work as designed, not how they do on new calls. The misses are listed in [`evaluation/results/dhyan_eval.json`](evaluation/results/dhyan_eval.json): two angry turns (Tamil, Gujarati) read as urgent or afraid, and three angry-and-sad turns (Hindi, English, Tamil) read as anger alone or as nothing.
+
+**Topics on real requests.** MASSIVE (Amazon) holds real requests to a voice assistant, localised by professional translators. We gave Dhyan five English examples for each of 59 topics and routed 200 requests in each of seven Indian languages. Nothing of MASSIVE was used to tune Dhyan.
+
+| Language | Dhyan | Dhyan, language direction taken away | Matching words |
+|---|---|---|---|
+| Hindi | 68% | 67% | 0.0% |
+| Bengali | 64% | 65% | 1.0% |
+| Tamil | 62% | 60% | 0.5% |
+| Telugu | 60% | 56% | 1.5% |
+| Kannada | 62% | 61% | 0.0% |
+| Malayalam | 65% | 64% | 0.5% |
+| Urdu | 63% | 59% | 1.0% |
+| **Mean** | **64%** | 62% | 0.6% |
+
+Chance is 1.7%. A keyword router cannot cross from English examples to Tamil requests at all; Param 2 does, with no example in the caller's language.
+
+**Before speaking.** The reply check is Tulya's comparison of versions, tested on 9,210 sentences removed from translations in 22 languages: it finds 98.0% of them ([below](#the-same-engine-on-public-notices)).
+
+**What it cannot do yet.** It reads text, not voice: a speech-to-text step (such as BharatGen's own speech models) comes first. Sarcasm and a calm voice saying angry things are hard for any text model. The levels need tuning on real calls of each deployment; the example phrases are meant to be extended. And no native speaker has reviewed the written turns.
 
 ---
 
 ## What Tulya found
+
+*Tulya is the engine under Dhyan. Its first product audits AI benchmarks translated into Indian languages.*
 
 We audited two public translations of MMLU, the most used test of what a language model knows:
 
@@ -175,6 +263,10 @@ These are all the places that can reach it:
 
 | Where | When | What is sent |
 |---|---|---|
+| `POST /api/listen` in [`src/server.py`](src/server.py) | An agent or the live-call page sends a conversation | The turns, and topic examples, not seen before |
+| `POST /api/reply` in [`src/server.py`](src/server.py) | An agent checks a translated reply | The sentences of both replies, if not seen before |
+| [`src/dhyan/mcp.py`](src/dhyan/mcp.py) | An MCP client calls `listen_to_call` or `check_reply` | The same |
+| [`evaluation/dhyan_eval.py`](evaluation/dhyan_eval.py) | We ran it for the tests above | 70 written turns, 300 English topic examples and 1,400 MASSIVE requests |
 | `POST /api/audit` in [`src/server.py`](src/server.py) | Someone presses the round button on *Check a question* | The question and options of the item, English and translated, if not seen before |
 | [`src/tulya/bench/__main__.py`](src/tulya/bench/__main__.py) | Someone runs `python -m tulya.bench --model` | The same, for every item of the file |
 | `POST /api/check` in [`src/server.py`](src/server.py) | Someone checks a notice under *Notices* | Sentences of the notice not seen before |
@@ -185,7 +277,7 @@ These are all the places that can reach it:
 
 Pages that show the audited sets, the downloads and the rule checks make **no** model call. After every check, the page says how many requests it made and how many tokens they cost.
 
-**Keys and credits.** The first event key's 100 credits went into the notices part (213 requests, 990,984 tokens). The second key built the benchmark audit: 380,463 tokens for the sample, 30,867 for the seeded test, 3,286 for two probes of the token cost and 13,986 for testing the notices app. It serves the live site, which rations it: new text read with the site's key is limited to 150,000 tokens a day per visitor and 400,000 a day in all, on each server. A teammate's key is stored as a backup secret on the server. A visitor can also give their own key, which is used for that one check and not stored.
+**Keys and credits.** The first event key's 100 credits went into the notices part (213 requests, 990,984 tokens). The second key built the rest: 380,463 tokens for the benchmark sample, 52,639 for the seeded test and Dhyan's tests, 2,342 for Dhyan's example phrases and calls, 3,286 for two probes of the token cost and 14,052 for testing the apps: 452,782 tokens, about 45 of its 100 credits. It serves the live site, which rations it: new text read with the site's key is limited to 150,000 tokens a day per visitor and 400,000 a day in all, on each server. A teammate's key is stored as a backup secret on the server. A visitor can also give their own key, which is used for that one check and not stored.
 
 ## Does it work?
 
@@ -216,7 +308,7 @@ The reading was done by an AI coding assistant, not by native speakers, and it c
 
 ### Tests
 
-`pytest evaluation/test_tulya.py` runs 64 checks in a few seconds, with no key and no network. They cover every rule check on hand-made items, the Param 2 order check on real items from the shipped vectors, the API (including every way a request is refused), the notices part and the rule that Param 2 is the only model.
+`pytest evaluation/test_tulya.py` runs 83 checks in a few seconds, with no key and no network. They cover every rule check on hand-made items, the Param 2 order check on real items from the shipped vectors, the API (including every way a request is refused), the notices part and the rule that Param 2 is the only model.
 
 To repeat the audit: `python evaluation/bench_build.py` downloads the sets from Hugging Face. It reruns the rules on all items, and with a key, the Param 2 sample. Add `--offline` to use the shipped vectors. `python evaluation/bench_seeded.py --offline` repeats the seeded test without a key.
 
@@ -273,6 +365,8 @@ How that part works and how it was tested is in [`evaluation/README.md`](evaluat
 ```
 src/
   server.py              the web server (FastAPI)
+  dhyan/                 the listening layer: signals.py (example phrases), listen.py, routes.py,
+                         reply.py (check before speaking), mcp.py (tools for agents)
   tulya/bench/           the benchmark audit: items.py, rules.py (no model), meaning.py (Param 2),
                          audit.py (verdicts), __main__.py (command line)
   tulya/                 the shared engine: param2.py (the one model call), align.py, figures.py, ...
@@ -284,7 +378,7 @@ evaluation/
   bench_build.py         the audit of all 12 sets, and the Param 2 sample
   bench_seeded.py        the test with translations broken on purpose
   bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
-  test_tulya.py          64 checks
+  test_tulya.py          83 checks
   results/               every number in this README
 extra/                   slides and demo video (tulya-*), the same for the notices part (notices-*),
                          screenshots, example files
