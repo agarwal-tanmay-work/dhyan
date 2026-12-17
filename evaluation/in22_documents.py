@@ -29,8 +29,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tulya import param2  # noqa: E402
-from tulya.languages import LANGUAGES  # noqa: E402
+from tulya import param2
+from tulya.languages import LANGUAGES
 
 URL = "https://huggingface.co/datasets/mteb/IN22-Gen/resolve/main/test.parquet"
 SIZE = 24                      # sentences per document

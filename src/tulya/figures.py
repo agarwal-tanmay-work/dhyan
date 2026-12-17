@@ -56,7 +56,7 @@ class Figure:
     number: float               # 4111.0
     scaled: float               # 41110000000.0 when "crore" follows
 
-    def same_as(self, other: "Figure") -> bool:
+    def same_as(self, other: Figure) -> bool:
         mine, theirs = {self.number, self.scaled}, {other.number, other.scaled}
         return any(abs(a - b) <= 1e-6 * max(abs(a), abs(b), 1) for a in mine for b in theirs)
 

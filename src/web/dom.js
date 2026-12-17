@@ -27,8 +27,9 @@ export function load(path) {
 
 /** POST JSON. Returns [ok, body]. */
 export async function post(path, body) {
-  const reply = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const answer = await reply.json().catch(() => ({ detail: "The server gave no answer. Please try again." }));
+  const reply = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  if (!reply) return [false, {}];
+  const answer = await reply.json().catch(() => ({}));
   return [reply.ok, answer];
 }
 

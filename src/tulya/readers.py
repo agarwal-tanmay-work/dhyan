@@ -1,10 +1,12 @@
-"""Turn an uploaded file into plain text: .txt, .docx and .pdf. No model is involved."""
+"""Turn an uploaded file into plain text: .txt, .docx, .odt, .pdf and .html. No model is involved."""
 
 from __future__ import annotations
 
 import io
 import re
 import unicodedata
+import zipfile
+from xml.etree import ElementTree
 
 from .segment import CELL, letters
 
@@ -81,17 +83,60 @@ def _paragraphs(rows: list[tuple[str, float, float]]) -> list[str]:
     return found
 
 
+def _odt(data: bytes) -> str:
+    """LibreOffice Writer: paragraphs, headings and table rows from content.xml."""
+    office = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    table = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        root = ElementTree.fromstring(package.read("content.xml"))
+    lines: list[str] = []
+
+    def walk(element: ElementTree.Element) -> None:
+        for child in element:
+            if child.tag in (office + "p", office + "h"):
+                lines.append(re.sub(r"\s+", " ", "".join(child.itertext())).strip())
+            elif child.tag == table + "table-row":
+                cells = [re.sub(r"\s+", " ", "".join(cell.itertext())).strip() for cell in child]
+                lines.append(CELL.join(c for c in cells if c))
+            else:
+                walk(child)
+
+    walk(root)
+    return "\n".join(lines)
+
+
+def _html(data: bytes) -> str:
+    """A saved web page, such as a PIB release: its paragraphs, list items and table rows."""
+    from bs4 import BeautifulSoup
+
+    from .pib import blocks
+
+    page = BeautifulSoup(data, "lxml")
+    return "\n".join(blocks(page.body or page))
+
+
+def _plain(data: bytes) -> str:
+    """Text as Windows and Linux save it: UTF-8, or UTF-16 as Notepad's "Unicode" option writes."""
+    for mark, codec in ((b"\xef\xbb\xbf", "utf-8-sig"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16")):
+        if data.startswith(mark):
+            return data.decode(codec)
+    return data.decode("utf-8")
+
+
+READERS = {"docx": _docx, "odt": _odt, "pdf": _pdf, "html": _html, "htm": _html, "txt": _plain, "text": _plain, "md": _plain}
+KINDS = ".txt, .docx, .odt, .pdf and .html"
+
+
 def read_file(name: str, data: bytes) -> str:
-    kind = name.lower().rsplit(".", 1)[-1]
+    kind = name.lower().rsplit(".", 1)[-1] if "." in name else ""
+    if kind == "doc":
+        raise Unreadable("Old .doc files cannot be read. Save it as .docx or PDF and try again.")
+    if kind not in READERS:
+        raise Unreadable(f"Tulya reads {KINDS} files.")
+    if not data.strip():
+        raise Unreadable("This file is empty.")
     try:
-        if kind == "docx":
-            text = _docx(data)
-        elif kind == "pdf":
-            text = _pdf(data)
-        elif kind in ("txt", "md", "text"):
-            text = data.decode("utf-8-sig", errors="strict")
-        else:
-            raise Unreadable("Tulya reads .txt, .docx and .pdf files.")
+        text = READERS[kind](data)
     except (Unreadable, ImportError):      # a missing library is our fault, not the file's
         raise
     except UnicodeDecodeError:
@@ -101,5 +146,6 @@ def read_file(name: str, data: bytes) -> str:
 
     text = unicodedata.normalize("NFC", text)
     if letters(text) < 12:
-        raise Unreadable("No text was found in this file. Scanned pages have to be typed or run through OCR first.")
+        scanned = " Scanned pages have to be typed or run through OCR first." if kind == "pdf" else ""
+        raise Unreadable(f"No text was found in this file.{scanned}")
     return text

@@ -55,7 +55,7 @@ KINDS = ["one digit wrong", "two digits swapped", "point moved or lost", "figure
 rng = random.Random(5)
 caught, tried, clean, quiet = Counter(), Counter(), 0, 0
 by_language = defaultdict(Counter)
-for prid, page in pages.items():
+for page in pages.values():
     for code, v in page["versions"].items():
         text_of = lambda points, numbers: " ".join(points[i]["text"] for i in numbers)
         pairs = [(text_of(page["points"], m["s"]), text_of(v["points"], m["t"])) for m in v["matches"]]

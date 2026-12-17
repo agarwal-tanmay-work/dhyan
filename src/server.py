@@ -8,12 +8,15 @@ Param 2, and only for sentences it has not seen before.
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -21,16 +24,22 @@ from pydantic import BaseModel, Field
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from tulya import memory, param2, pib, report, segment  # noqa: E402
-from tulya.check import Version  # noqa: E402
-from tulya.languages import LANGUAGES, detect  # noqa: E402
-from tulya.readers import Unreadable, read_file  # noqa: E402
+from tulya import memory, param2, pib, report, segment
+from tulya.check import Version
+from tulya.languages import LANGUAGES, detect
+from tulya.readers import Unreadable, read_file
 
 MAX_VERSIONS = 22
 MAX_POINTS = 1200                # sentences in one check, all versions together
 MAX_LETTERS = 250_000
 MAX_FILE = 4_000_000             # bytes
 CHECKS_PER_TEN_MINUTES = 30      # per visitor
+
+# The site's own key is shared by every visitor, so its use is rationed. A visitor's own key
+# is not: it is used for one check and forgotten.
+SHARED_MAX_POINTS = 600
+SHARED_TOKENS_PER_VISITOR = int(os.environ.get("TULYA_TOKENS_PER_VISITOR", "60000"))   # a day, about 6 credits
+SHARED_TOKENS_PER_DAY = int(os.environ.get("TULYA_TOKENS_PER_DAY", "300000"))          # a day, all visitors
 
 app = FastAPI(title="Tulya", description="Shows what a translated notice leaves out.")
 
@@ -50,12 +59,40 @@ class LinkRequest(BaseModel):
     link: str = Field(max_length=400)
 
 
+@app.exception_handler(RequestValidationError)
+async def plain_words(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Say what was wrong with a request in a sentence, not as a list of field errors."""
+    first = (error.errors() or [{}])[0]
+    kind, place = first.get("type", ""), first.get("loc", ())
+    if kind == "string_too_long" and "key" in place:
+        message = "That is too long to be a Param 2 key."
+    elif kind == "string_too_long" and "link" in place:
+        message = "That link is too long to be a PIB press release link."
+    elif kind == "string_too_long":
+        message = f"One of the texts is longer than {MAX_LETTERS:,} letters. Please check a shorter part."
+    elif kind == "too_long":
+        message = f"Tulya compares up to {MAX_VERSIONS} translations at once."
+    elif kind == "too_short":
+        message = "Tulya needs an original and at least one translation."
+    else:
+        message = "Tulya could not read this request."
+    return JSONResponse({"detail": message}, 422)
+
+
+# ------------------------------------------------------------------ who is asking, and how much
+
 _visits: dict[str, deque] = defaultdict(deque)
+_spent: dict[str, int] = defaultdict(int)       # tokens of the site's key, today, by visitor ("" = everyone)
+_today = time.strftime("%Y-%m-%d")
 
 
-def _slow_down(request: Request) -> None:
-    """A light guard, so one visitor cannot use up the event key."""
-    who = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0]
+def _visitor(request: Request) -> str:
+    forwarded = request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for") or ""
+    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "")
+
+
+def _slow_down(who: str) -> None:
+    """A light guard on every check, stored or not."""
     visits, now = _visits[who], time.time()
     while visits and now - visits[0] > 600:
         visits.popleft()
@@ -64,11 +101,24 @@ def _slow_down(request: Request) -> None:
     visits.append(now)
 
 
+def _share_left(who: str) -> bool:
+    """May this visitor's check spend more of the site's key today?"""
+    global _today
+    if time.strftime("%Y-%m-%d") != _today:
+        _today = time.strftime("%Y-%m-%d")
+        _spent.clear()
+    return _spent[who] < SHARED_TOKENS_PER_VISITOR and _spent[""] < SHARED_TOKENS_PER_DAY
+
+
 def _language(text: Text) -> str:
-    if text.language in LANGUAGES:
-        return text.language
+    """The language a text is in: as given ("bn", or "bn-TR" for a second Bengali), or recognised."""
+    given = text.language.split("-")[0]
+    if given in LANGUAGES:
+        return given
     return detect(text.text) or "en"
 
+
+# ------------------------------------------------------------------ the shipped notices
 
 @app.get("/api/notices")
 def notices() -> FileResponse:
@@ -83,9 +133,12 @@ def notice(prid: str) -> FileResponse:
     return FileResponse(path, media_type="application/json")
 
 
+# ------------------------------------------------------------------ a visitor's own text
+
 @app.post("/api/check")
 def check(body: CheckRequest, request: Request):
-    _slow_down(request)
+    who = _visitor(request)
+    _slow_down(who)
     started = time.time()
     original = segment.points_from_text(body.original.text, param2.is_known)
     if len(original) < 2:
@@ -97,22 +150,36 @@ def check(body: CheckRequest, request: Request):
         if not points:
             raise HTTPException(422, "One of the translations is empty.")
         language = _language(text)
-        code, n = language, 2
+        code, n = (text.language if text.language.startswith(f"{language}-") else language), 2
         while code in {c for c, _, _ in parts}:
             code, n = f"{language}-{n}", n + 1
         parts.append((code, language, points))
-    if len(original) + sum(len(p) for _, _, p in parts) > MAX_POINTS:
+    total = len(original) + sum(len(p) for _, _, p in parts)
+    if total > MAX_POINTS:
         raise HTTPException(413, f"That is more than {MAX_POINTS} sentences. Please check a shorter text.")
 
-    usage, key = param2.Usage(), body.key.strip() or None
+    key = body.key.strip() or None
     # All sentences in one go: fewer, fuller requests to the model.
-    param2_texts = [p.text for p in original] + [p.text for _, _, points in parts for p in points]
+    texts = [p.text for p in original] + [p.text for _, _, points in parts for p in points]
+    shared = key is None and param2.count_unknown(texts) > 0
+    if shared and total > SHARED_MAX_POINTS:
+        raise HTTPException(413, f"With the site's key Tulya checks up to {SHARED_MAX_POINTS} sentences at once. "
+                                 "Please check a shorter text, or use your own key.")
+    if shared and not _share_left(who):
+        return JSONResponse({"code": "share", "sentences": param2.count_unknown(texts),
+                             "reason": "This site's share of Param 2 credits for today is used up."}, 503)
+
+    usage = param2.Usage()
     try:
-        param2.embed(param2_texts, "check: a visitor's notice", key, usage)
+        param2.embed(texts, "check: a visitor's notice", key, usage)
         source = Version.of(_language(body.original), original, "check", key)
         versions = {code: Version.of(language, points, "check", key) for code, language, points in parts}
     except param2.ModelUnavailable as problem:
         return JSONResponse({"code": problem.code, "reason": problem.reason, "sentences": problem.sentences}, 503)
+    finally:
+        if key is None:
+            _spent[who] += usage.tokens
+            _spent[""] += usage.tokens
 
     result = report.build(source, versions, memory.shipped())
     result["usage"] = {**usage.__dict__, "seconds": round(time.time() - started, 2)}
@@ -132,11 +199,13 @@ def from_pib(body: LinkRequest):
     try:
         release = pib.read(prid)
         english = release.versions.get("en")
-        original = pib.read(english) if english else release
-        versions = []
-        for code, other in original.versions.items():
-            if code != "en":
-                versions.append({"language": code.split("-")[0], "text": text_of(release if other == prid else pib.read(other))})
+        original = pib.read(english) if english and english != prid else release
+        others = {code: other for code, other in original.versions.items() if code != "en"}
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            read = dict(zip(others, pool.map(lambda other: release if other == prid else pib.read(other), others.values()), strict=True))
+        versions = [{"language": code, "text": text_of(read[code])} for code in others]
+    except pib.Missing:
+        raise HTTPException(404, "PIB has no press release with this number.") from None
     except (LookupError, AttributeError):
         raise HTTPException(502, "PIB did not answer. Please try again, or paste the text.") from None
     if not versions:

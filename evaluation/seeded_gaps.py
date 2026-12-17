@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from in22_documents import DEV, INDIAN, ROOT, TEST, Case, damage, documents, table
+from in22_documents import DEV, INDIAN, TEST, Case, damage, documents, table
 
 from baselines import keyword_similarity, length_alignment
 from tulya import param2

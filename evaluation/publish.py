@@ -39,7 +39,7 @@ with open(results / "left_out.csv", "w", encoding="utf-8-sig", newline="") as fi
     out = csv.writer(file)
     out.writerow(["notice", "language", "point left out", "translated page"])
     rows = 0
-    for prid, page in pages.items():
+    for page in pages.values():
         for code, v in page["versions"].items():
             for i in v["counted"]:
                 if v["source_status"][i] == "missing":

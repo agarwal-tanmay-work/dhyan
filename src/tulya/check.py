@@ -35,7 +35,7 @@ class Version:
     def of(
         cls, language: str, points: list[Point], why: str,
         api_key: str | None = None, usage: param2.Usage | None = None,
-    ) -> "Version":
+    ) -> Version:
         return cls(language, points, param2.embed([p.text for p in points], why, api_key, usage))
 
 
@@ -51,7 +51,7 @@ def _usual() -> dict[str, np.ndarray]:
 
 def usual(language: str) -> np.ndarray | None:
     known = _usual()
-    return known.get(language.split("-")[0], known.get("all"))
+    return known.get(language.split("-", maxsplit=1)[0], known.get("all"))
 
 
 def repeats(version: Version) -> dict[int, int]:

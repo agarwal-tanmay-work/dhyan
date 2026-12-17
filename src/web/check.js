@@ -28,19 +28,22 @@ export function openInCheck(report, codes) {
 
 function fileButton(onText, onError) {
   const input = h("input", {
-    type: "file", accept: ".txt,.docx,.pdf", "aria-label": t("check.upload"),
+    type: "file", accept: ".txt,.docx,.odt,.pdf,.html,.htm,.md", "aria-label": t("check.upload"),
     onchange: async () => {
       const [file] = input.files;
       if (!file) return;
       const form = new FormData();
       form.append("file", file);
+      button.classList.add("busy");
       const reply = await fetch("api/read", { method: "POST", body: form }).catch(() => null);
       const body = reply ? await reply.json().catch(() => ({})) : {};
+      button.classList.remove("busy");
       input.value = "";
-      if (reply && reply.ok) onText(body); else onError(body.detail || t("check.failed"));
+      if (reply && reply.ok) onText(body); else onError(typeof body.detail === "string" ? body.detail : t("check.failed"));
     },
   });
-  return h("label", { class: "btn plain slim file" }, t("check.upload"), input);
+  const button = h("label", { class: "btn plain slim file" }, t("check.upload"), input);
+  return button;
 }
 
 function languagePicker(text) {
@@ -80,6 +83,15 @@ export function check() {
     const found = EXAMPLES.find((e) => e[0] === id);
     result.replaceChildren();
     problem.replaceChildren();
+    try {
+      await fill(id, found);
+    } catch {
+      warn(h("p", {}, t("check.failed")));
+    }
+    draw();
+  }
+
+  async function fill(id, found) {
     if (found) {
       const report = await load(`api/notices/${found[1]}`);
       desk.original = { language: "en", text: textOf(report.points) };
@@ -91,7 +103,6 @@ export function check() {
     } else {
       Object.assign(desk, { original: { language: "", text: "" }, versions: [{ language: "", text: "" }], known: false, name: "tulya", title: "" });
     }
-    draw();
   }
 
   const linkBox = h("input", { id: "pib", type: "url", inputmode: "url", placeholder: "https://pib.gov.in/PressReleasePage.aspx?PRID=…" });
@@ -99,8 +110,11 @@ export function check() {
     type: "button", class: "btn plain", onclick: async () => {
       if (!linkBox.value.trim()) return linkBox.focus();
       fetchLink.classList.add("busy");
+      fetchLink.disabled = true;
+      problem.replaceChildren();
       const [ok, body] = await post("api/pib", { link: linkBox.value });
       fetchLink.classList.remove("busy");
+      fetchLink.disabled = false;
       if (!ok) return warn(h("p", {}, typeof body.detail === "string" ? body.detail : t("check.failed")));
       Object.assign(desk, { original: body.original, versions: body.versions, known: false, name: "pib", title: body.title });
       draw();
@@ -114,7 +128,7 @@ export function check() {
       run.classList.add("busy");
       run.disabled = true;
       problem.replaceChildren();
-      const [ok, body] = await post("api/check", { original: desk.original, versions, key: ownKey }).catch(() => [false, {}]);
+      const [ok, body] = await post("api/check", { original: desk.original, versions, key: ownKey });
       run.classList.remove("busy");
       run.disabled = false;
       if (ok) return show(body);

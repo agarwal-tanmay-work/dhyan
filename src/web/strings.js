@@ -73,7 +73,7 @@ const EN = {
   "check.paste.original": "Paste the original notice here", "check.paste.version": "Paste its translation here",
   "check.language": "Language", "check.auto": "Recognise the language", "check.upload": "Upload", "check.remove": "Remove",
   "check.run": "Check", "check.add": "Add another language",
-  "check.known": "Tulya already knows these sentences. Delete a line, move one or change a figure, then check again. It works without calling the model.",
+  "check.known": "Tulya already knows these sentences, so this check needs no model call. Try deleting a line, moving one or changing a figure, then check again.",
   "check.empty": "Tulya needs an original and at least one translation.", "check.failed": "That did not work. Please try again.",
   "need.model": "{n} sentences here are new to Tulya, so Param 2 has to read them.", "need.model.1": "One sentence here is new to Tulya, so Param 2 has to read it.",
   "need.known": "The examples work without the model. You can also use your own Param 2 key for this check.",

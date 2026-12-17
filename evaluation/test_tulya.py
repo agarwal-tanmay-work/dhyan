@@ -1,8 +1,10 @@
 """Tests that need no key and no network. Run:  pytest evaluation/test_tulya.py"""
 
+import io
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -10,14 +12,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-import server  # noqa: E402
-from tulya import param2  # noqa: E402
-from tulya.figures import compare_figures, figures, missing_from  # noqa: E402
-from tulya.languages import LANGUAGES, detect  # noqa: E402
-from tulya.readers import read_file  # noqa: E402
-from tulya.segment import Point, points_from_text, split_sentences, text_of  # noqa: E402
+import server
+from tulya import param2
+from tulya.figures import compare_figures, figures, missing_from
+from tulya.languages import LANGUAGES, detect
+from tulya.pib import release_id
+from tulya.readers import Unreadable, read_file
+from tulya.segment import Point, points_from_text, split_sentences, text_of
 
 NOTICES = sorted((ROOT / "src" / "data" / "notices").glob("*.json"))
 
@@ -90,6 +93,51 @@ def test_a_pdf_reads_like_the_text():
     pages = read_file("notice.pdf", (example / "pension-english.pdf").read_bytes())
     text = (example / "pension-english.txt").read_text(encoding="utf-8")
     assert [p.text for p in points_from_text(pages, param2.is_known)] == [p.text for p in points_from_text(text, param2.is_known)]
+
+
+def test_files_as_offices_save_them():
+    """Notepad's "Unicode", Word, LibreOffice and a saved web page all give the same lines."""
+    lines = ["अटल पेंशन योजना 2030-31 तक जारी रहेगी।", "Year · 2026"]
+    import docx
+
+    word = docx.Document()
+    word.add_paragraph(lines[0])
+    row = word.add_table(rows=1, cols=2).rows[0]
+    row.cells[0].text, row.cells[1].text = "Year", "2026"
+    saved = io.BytesIO()
+    word.save(saved)
+
+    office = "urn:oasis:names:tc:opendocument:xmlns:"
+    odt = io.BytesIO()
+    with zipfile.ZipFile(odt, "w") as package:
+        package.writestr("content.xml", f'<office:document-content xmlns:office="{office}office:1.0" xmlns:text="{office}text:1.0" '
+                         f'xmlns:table="{office}table:1.0"><office:body><office:text><text:p>{lines[0]}</text:p><table:table>'
+                         "<table:table-row><table:table-cell><text:p>Year</text:p></table:table-cell><table:table-cell>"
+                         "<text:p>2026</text:p></table:table-cell></table:table-row></table:table></office:text></office:body>"
+                         "</office:document-content>")
+    page = f"<html><body><script>x()</script><p>{lines[0]}</p><table><tr><td>Year</td><td>2026</td></tr></table></body></html>"
+    plain = "\n".join(lines)
+    for name, data in [("a.txt", plain.encode("utf-16")), ("a.txt", b"\xef\xbb\xbf" + plain.encode()), ("a.docx", saved.getvalue()),
+                       ("a.odt", odt.getvalue()), ("a.html", page.encode())]:
+        assert read_file(name, data).split("\n") == lines, name
+
+
+@pytest.mark.parametrize(("name", "data", "says"), [
+    ("old.doc", b"\xd0\xcf\x11\xe0", "Save it as .docx"), ("a.txt", b"  \n ", "empty"), ("a.xlsx", b"PK", "reads .txt"),
+    ("a.pdf", b"%PDF-1.4 broken", "could not be opened"), ("a.txt", b"\xff\x00\xfe" * 9, "not in UTF-8"),
+])
+def test_files_tulya_cannot_read_are_refused_politely(name, data, says):
+    with pytest.raises(Unreadable, match=says):
+        read_file(name, data)
+
+
+@pytest.mark.parametrize(("link", "prid"), [
+    ("https://www.pib.gov.in/PressReleasePage.aspx?PRID=2216718&reg=3&lang=1", "2216718"), (" 2216718 ", "2216718"),
+    ("https://pib.gov.in/PressReleseDetailm.aspx?PRID=2216718", "2216718"), ("https://example.com/?PRID=2216718", None),
+    ("https://pib.gov.in/PressReleasePage.aspx?PRID=" + "9" * 40, None), ("PRID=5", None), ("", None),
+])
+def test_pib_links(link, prid):
+    assert release_id(link) == prid
 
 
 def test_a_notice_survives_being_written_out_and_read_back():
@@ -170,6 +218,26 @@ def test_bad_input_is_refused_politely(web):
     assert web.post("/api/pib", json={"link": "https://example.com"}).status_code == 422
     assert web.post("/api/read", files={"file": ("a.exe", b"MZ")}).status_code == 422
     assert web.post("/api/read", files={"file": ("a.txt", "नमस्ते दुनिया, यह एक सूचना है।".encode())}).json()["language"] == "hi"
+
+
+def test_wrong_requests_get_a_sentence_not_a_field_list(web):
+    original = {"text": "One sentence. And another one."}
+    for body, says in [({"original": original, "versions": []}, "at least one translation"),
+                       ({"original": original, "versions": [original] * 23}, "up to 22"),
+                       ({"original": original, "versions": [original], "key": "k" * 201}, "too long to be")]:
+        reply = web.post("/api/check", json=body)
+        assert reply.status_code == 422 and says in reply.json()["detail"]
+
+
+def test_the_sites_own_key_is_rationed(web, monkeypatch):
+    """New sentences stop at the day's share. Stored sentences never cost anything, so they go on."""
+    monkeypatch.setattr(server, "SHARED_TOKENS_PER_DAY", 0)
+    example = ROOT / "extra" / "example"
+    english, tamil = ((example / f"pension-{n}.txt").read_text(encoding="utf-8") for n in ("english", "tamil"))
+    known = web.post("/api/check", json={"original": {"text": english}, "versions": [{"text": tamil}]})
+    assert known.status_code == 200 and known.json()["usage"]["calls"] == 0
+    new = web.post("/api/check", json={"original": {"text": english}, "versions": [{"text": tamil + "\nஇது ஒரு புதிய வாக்கியம்."}]})
+    assert new.status_code == 503 and new.json()["code"] == "share"
 
 
 def words(path: Path) -> dict[str, str]:

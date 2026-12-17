@@ -18,9 +18,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from tulya import param2, pib, report, segment  # noqa: E402
-from tulya.check import Version  # noqa: E402
-from tulya.memory import Memory  # noqa: E402
+from tulya import param2, pib, report, segment
+from tulya.check import Version
+from tulya.memory import Memory
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "data"

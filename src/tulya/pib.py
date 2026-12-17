@@ -29,6 +29,10 @@ LABELS = {
 }
 
 
+class Missing(LookupError):
+    """PIB answered, but has no release with this number."""
+
+
 @dataclass
 class Release:
     id: str
@@ -48,15 +52,19 @@ class Release:
 
 def release_id(text: str) -> str | None:
     """The PRID in a pasted PIB link, or a bare number."""
-    found = re.search(r"pib\.gov\.in/\S*?PRID=(\d{5,9})", text, re.I) or re.fullmatch(r"\s*(\d{6,9})\s*", text)
+    found = re.search(r"pib\.gov\.in/\S*?PRID=(\d{5,9})(?!\d)", text, re.I) or re.fullmatch(r"\s*(\d{6,9})\s*", text)
     return found.group(1) if found else None
 
 
 def fetch(prid: str, cache: Path | None = None) -> str:
-    """HTML of one release. Kept on disk so a page is asked for once."""
+    """HTML of one release. Kept on disk so a page is asked for once.
+
+    Raises Missing when PIB answers without a release, LookupError when it does not answer.
+    """
     stored = cache / f"{prid}.html" if cache else None
     if stored and stored.exists():
         return stored.read_text(encoding="utf-8")
+    empty = 0
     for attempt in range(4):
         try:
             page = httpx.get(PAGE.format(prid), headers=HEADERS, follow_redirects=True, timeout=45)
@@ -65,6 +73,10 @@ def fetch(prid: str, cache: Path | None = None) -> str:
                     stored.parent.mkdir(parents=True, exist_ok=True)
                     stored.write_text(page.text, encoding="utf-8")
                 return page.text
+            if page.status_code in (200, 404):
+                empty += 1
+                if empty == 2:          # asked twice, answered twice without a release
+                    raise Missing(f"PIB has no release {prid}")
         except httpx.HTTPError:
             pass
         time.sleep(1.5 * (attempt + 1))
@@ -75,7 +87,7 @@ def _clean(text: str) -> str:
     return re.sub(r"[ \t\u00a0\u200b\ufeff\u00ad]+", " ", text).strip()
 
 
-def _blocks(body) -> list[str]:
+def blocks(body) -> list[str]:
     """Paragraphs, list items and table rows, in reading order, each once."""
     for tag in body.select("script, style, iframe, blockquote.twitter-tweet"):
         tag.decompose()
@@ -115,7 +127,7 @@ def parse(html: str, prid: str) -> Release:
         id=prid,
         title=re.sub(r"\s+", " ", text("#Titleh2")),
         subheads=[_clean(x) for x in sub.get_text("\n").split("\n") if _clean(x)] if sub else [],
-        blocks=_blocks(page.select_one("#pibReleaseBody")),
+        blocks=blocks(page.select_one("#pibReleaseBody")),
         ministry=text("#MinistryName"),
         date=" ".join(re.findall(r"\d{1,2} [A-Z]{3} \d{4}", text("#PrDateTime"))[:1]),
         versions=versions,
@@ -123,7 +135,10 @@ def parse(html: str, prid: str) -> Release:
 
 
 def read(prid: str, cache: Path | None = None) -> Release:
-    return parse(fetch(prid, cache), prid)
+    release = parse(fetch(prid, cache), prid)
+    if not release.title and not release.blocks:
+        raise Missing(f"PIB has no release {prid}")
+    return release
 
 
 def listing(month: int, year: int, ministry: int, day: int = 0) -> list[tuple[str, str]]:
