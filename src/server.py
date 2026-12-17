@@ -36,10 +36,10 @@ MAX_FILE = 4_000_000             # bytes
 CHECKS_PER_TEN_MINUTES = 30      # per visitor
 
 # The site's own key is shared by every visitor, so its use is rationed. A visitor's own key
-# is not: it is used for one check and forgotten.
-SHARED_MAX_POINTS = 600
-SHARED_TOKENS_PER_VISITOR = int(os.environ.get("TULYA_TOKENS_PER_VISITOR", "60000"))   # a day, about 6 credits
-SHARED_TOKENS_PER_DAY = int(os.environ.get("TULYA_TOKENS_PER_DAY", "300000"))          # a day, all visitors
+# is not: it is used for one check and forgotten. A long release in 15 languages costs about
+# 50,000 tokens (5 credits) the first time and nothing after.
+SHARED_TOKENS_PER_VISITOR = int(os.environ.get("TULYA_TOKENS_PER_VISITOR", "150000"))  # a day
+SHARED_TOKENS_PER_DAY = int(os.environ.get("TULYA_TOKENS_PER_DAY", "400000"))          # a day, all visitors
 
 app = FastAPI(title="Tulya", description="Shows what a translated notice leaves out.")
 
@@ -162,9 +162,6 @@ def check(body: CheckRequest, request: Request):
     # All sentences in one go: fewer, fuller requests to the model.
     texts = [p.text for p in original] + [p.text for _, _, points in parts for p in points]
     shared = key is None and param2.count_unknown(texts) > 0
-    if shared and total > SHARED_MAX_POINTS:
-        raise HTTPException(413, f"With the site's key Tulya checks up to {SHARED_MAX_POINTS} sentences at once. "
-                                 "Please check a shorter text, or use your own key.")
     if shared and not _share_left(who):
         return JSONResponse({"code": "share", "sentences": param2.count_unknown(texts),
                              "reason": "This site's share of Param 2 credits for today is used up."}, 503)

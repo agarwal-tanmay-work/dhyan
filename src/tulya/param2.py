@@ -22,6 +22,7 @@ import sqlite3
 import threading
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHIPPED = ROOT / "src" / "data" / "vectors.npz"
 DIM = 2048
 BATCH = 96
+AT_ONCE = 3          # requests in flight together
 
 EVENT_BASE_URL = "https://api-3cf4b59f.bharatgen.com/v1"
 EVENT_MODEL = "param2-embedding"
@@ -178,6 +180,9 @@ def _log(entry: dict) -> None:
         f.write(json.dumps(entry) + "\n")
 
 
+_counting = threading.Lock()
+
+
 def _call(texts: list[str], why: str, api_key: str | None, usage: Usage) -> np.ndarray:
     """One HTTP request to Param 2 Embedding. The one and only model call in Tulya."""
     base, model, env_key = settings()
@@ -204,7 +209,8 @@ def _call(texts: list[str], why: str, api_key: str | None, usage: Usage) -> np.n
             body = reply.json()
             rows = sorted(body["data"], key=lambda row: row["index"])
             tokens = body.get("usage", {}).get("total_tokens") or 0
-            usage.calls, usage.sent, usage.tokens = usage.calls + 1, usage.sent + len(texts), usage.tokens + tokens
+            with _counting:
+                usage.calls, usage.sent, usage.tokens = usage.calls + 1, usage.sent + len(texts), usage.tokens + tokens
             _log({
                 "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "why": why, "texts": len(texts),
                 "tokens": tokens, "ms": round((time.time() - started) * 1000),
@@ -239,13 +245,22 @@ def embed(texts: Sequence[str], why: str, api_key: str | None = None, usage: Usa
     have = cache.get_many(keys)
     usage.known += len(set(keys) & set(have))
     todo = list({k: t for k, t in zip(keys, texts) if k not in have}.items())
+    parts = [todo[i : i + BATCH] for i in range(0, len(todo), BATCH)]
+
+    def fetch(part: list[tuple[bytes, str]]) -> dict[bytes, np.ndarray]:
+        fresh = dict(zip((k for k, _ in part), _call([t for _, t in part], why, api_key, usage), strict=True))
+        cache.put_many(fresh)
+        return fresh
+
     try:
-        for i in range(0, len(todo), BATCH):
-            part = todo[i : i + BATCH]
-            fresh = {k: v for (k, _), v in zip(part, _call([t for _, t in part], why, api_key, usage))}
-            cache.put_many(fresh)
-            have.update(fresh)
+        if len(parts) == 1:
+            have.update(fetch(parts[0]))
+        elif parts:
+            with ThreadPoolExecutor(max_workers=AT_ONCE) as pool:
+                for fresh in pool.map(fetch, parts):
+                    have.update(fresh)
     except ModelUnavailable as problem:
+        have.update(cache.get_many([k for k, _ in todo if k not in have]))   # requests that did finish
         _, blind, vectors = _shipped()
         waiting = [(k, t) for k, t in todo if k not in have]
         borrowed = {k: vectors[blind[b]].astype(np.float32) for k, t in waiting if (b := digit_blind_key(t)) in blind}
