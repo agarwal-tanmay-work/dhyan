@@ -1,44 +1,99 @@
 # Tulya तुल्य
 
-**Does every language get the whole story?**
+**Is a translated benchmark still the same test?**
 
-India publishes one public notice in many languages. Tulya compares the versions point by point and marks what each one leaves out. It works in English and all 22 scheduled languages. The only AI model inside is BharatGen's Param 2 Embedding.
+Indian-language AI models are measured on tests translated from English: MMLU, ARC and HellaSwag in Hindi, Tamil, Bengali and more. Tulya checks every translated question against its English original and finds the ones that no longer test the same thing: answers that became identical, numbers that went missing, passages cut off half way, options that drifted out of order. The only AI model inside is BharatGen's **Param 2 Embedding**.
 
-![The Atal Pension Yojana notice in 14 languages. The Tamil row has four red marks.](extra/screenshots/1-front-page.png)
+![Tulya's front page: a sphere of dots, one per question, with the broken ones in red](extra/screenshots/1-front-page.png)
 
-Each bar is one point of the notice. A red mark is a point that this version does not have.
+**[Try it online](https://tulya-gamma.vercel.app)** · **[All test results](evaluation/README.md)** · **[Example items to audit](extra/example/benchmark-items.jsonl)**
 
-**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 84 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)**
+---
 
-## What it found in real notices
+## Contents
 
-We gave Tulya 29 Cabinet decisions of 2026 and 401 official translations of them, from the Press Information Bureau.
+1. [What Tulya found](#what-tulya-found)
+2. [Why this matters to BharatGen](#why-this-matters-to-bharatgen)
+3. [Try it](#try-it)
+4. [How it works](#how-it-works)
+5. [Every call to a model](#every-call-to-a-model)
+6. [Does it work?](#does-it-work)
+7. [Ideas we weighed before building](#ideas-we-weighed-before-building)
+8. [Languages tested](#languages-tested)
+9. [What it cannot do](#what-it-cannot-do)
+10. [What comes next](#what-comes-next)
+11. [The same engine on public notices](#the-same-engine-on-public-notices)
+12. [Folders, running your own server, credits](#folders)
 
-* **A pension notice without the pension.** The Tamil notice about the Atal Pension Yojana never says that the pension is ₹1,000 to ₹5,000 a month. All 13 other versions do.
-* **Some languages get half the story.** Eleven of the 15 versions carry practically every point. Bengali carries 64 of every 100, and Tamil 46.
-* **19 wrong figures.** A scheme of ₹23,731 crore became ₹23.731 crore in a Bengali headline. 3.41 lakh flights became 341 lakh in Hindi. Each time, nine or more other versions agree with the English, and one does not.
-* **A release it had never seen.** On 17 December we gave Tulya the PIB link of Sagarmala 2.0, a Cabinet decision from December that is not among the 29. It fetched all 15 versions and read their 347 sentences in 15 seconds, for 13,428 tokens. The Tamil version leaves out 10 of its 20 points, among them the Centre's share of up to 50% of a project's cost, 160 MTPA of new port capacity and the 35,000 to 50,000 fishermen who gain. The Odia version leaves out one, the part on road and rail links to the ports. We checked both against the texts: the Tamil version has none of those figures, and the Odia one goes from modernising ports straight to how projects are chosen.
+---
 
-A shorter version can be a deliberate choice by the desk that wrote it. Tulya shows what the choice costs the reader.
+## What Tulya found
 
-## Why this is needed
+We audited two public translations of MMLU, the most used test of what a language model knows:
 
-In 2020 the Delhi High Court ordered the draft environment rules to be published [in all 22 languages](https://www.livelaw.in/environment/delhi-hc-directs-centre-to-publish-draft-eia-2020-in-22-official-languages-within-10-days-read-order-159308). The Centre objected that this would lead to ["translation and interpretation issues"](https://www.thenewsminute.com/article/translating-draft-eia-local-languages-will-lead-translation-issues-centre-132424). It had a point: who could check 22 versions?
+* **[Sarvam's `mmlu-indic`](https://huggingface.co/datasets/sarvamai/mmlu-indic)**: MMLU machine-translated into 10 Indian languages, 14,042 questions each.
+* **[OpenAI's `MMMLU`](https://huggingface.co/datasets/openai/MMMLU)**: the same 14,042 questions translated by professional human translators. We used its Hindi and Bengali.
 
-Today AI makes the translating cheap. By November 2024 the Supreme Court had [36,316 judgments in Hindi and 42,457 in 17 other languages](https://pib.gov.in/PressReleasePage.aspx?PRID=2078399). Checking is now the bottleneck, and no single person reads all these languages.
+That is **168,504 translated questions**. Every one was checked by rules, and a sample of 300 questions (the same in all 12 sets) was also checked with Param 2 Embedding.
 
-A search box cannot help here. It finds what is there. Tulya finds what is not.
+### Broken questions per language
 
-## Try it in two minutes, without a key
+"Broken" means a model that knows the right answer can still fail the question: the right answer reads the same as a wrong one, a number the question depends on is gone, the question itself is missing, or the translation loops.
 
-**Online:** [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app) runs the same code. It checks new text with the event key while the key's credits last. The notices and the examples never need it.
+| Translation | Broken | Weakened | Worth a look | Broken in the Param 2 sample |
+|---|---|---|---|---|
+| Kannada, machine (Sarvam) | **1,915 (13.6%)** | 77 | 103 | 31 of 300 |
+| Tamil, machine (Sarvam) | **1,880 (13.4%)** | 43 | 138 | 30 of 300 |
+| Odia, machine (Sarvam) | 1,283 (9.1%) | 58 | 143 | 14 of 300 |
+| Malayalam, machine (Sarvam) | 1,248 (8.9%) | 27 | 217 | 10 of 300 |
+| Bengali, machine (Sarvam) | 1,023 (7.3%) | 70 | 166 | 10 of 300 |
+| Punjabi, machine (Sarvam) | 922 (6.6%) | 22 | 120 | 13 of 300 |
+| Marathi, machine (Sarvam) | 916 (6.5%) | 52 | 125 | 9 of 300 |
+| Gujarati, machine (Sarvam) | 912 (6.5%) | 26 | 127 | 6 of 300 |
+| Telugu, machine (Sarvam) | 912 (6.5%) | 24 | 110 | 10 of 300 |
+| Hindi, machine (Sarvam) | 759 (5.4%) | 33 | 108 | 9 of 300 |
+| Bengali, human (OpenAI) | 77 (0.5%) | 22 | 105 | 2 of 300 |
+| Hindi, human (OpenAI) | 49 (0.3%) | 31 | 143 | 3 of 300 |
 
-**On your computer:** you need Python 3.12 or newer.
+![Share of broken questions per language, machine translation against human](extra/screenshots/7-broken-per-language.png)
+
+Over the ten machine-translated sets, **11,770 of 140,420 questions (8.4%) are broken**. In the two human translations, 126 of 28,084 (0.4%). The full numbers for every kind of fault are in [`evaluation/results/bench_audit.json`](evaluation/results/bench_audit.json).
+
+### Five findings, each one checked by reading the items
+
+1. **All 895 moral-scenario questions are broken in Tamil and in Kannada.** MMLU's moral-scenarios subject offers four answers: *Wrong, Wrong · Wrong, Not wrong · Not wrong, Wrong · Not wrong, Not wrong*. Tamil translates them as two texts, each twice (தவறானது, தவறானது and தவறில்லை, தவறில்லை). Kannada drops the "not" from two of them (ತಪ್ಪು, ತಪ್ಪು twice and ತಪ್ಪು, ತಪ್ಪು ಅಲ್ಲ twice). Either way, the right answer always reads exactly like a wrong one. That is 6.4% of the whole test that no model can answer reliably.
+2. **Passage questions lost the question.** We read 20 broken Hindi items picked at random. All 20 were real faults. In 14 of them the translation stops inside the reading passage, or keeps only its source line, so the question itself is missing. Four lost the passage or the figures needed to answer, one loops ("To Roosevelt" by Ruben Dario, 1904, again and again) and one gained a fifth option, नान (NaN).
+3. **Translations that loop.** From 14 questions in Hindi to 235 in Malayalam, the translation repeats one word or line instead of translating, for example ஏற்கனவே ஏற்கனவே ஏற்கனவே … ("already already already") in Tamil.
+4. **Two options become one word.** Hindi translates both "Epidemic" and "Pandemic" as महामारी, both "accuracy" and "precision" as सटीकता, and both "foot" and "legs" as पैर. Marathi turns "Vitamin K" into क जीवनसत्व, which is vitamin C.
+5. **Even the human translation has faults.** In OpenAI's Hindi, 22 questions have fractions that a spreadsheet turned into dates: *5/4* became *4-May* and *1/64* became *Jan-64*. In its Bengali there are 25 such questions. In Hindi, "UN" and "NATO" are both संयुक्त राष्ट्र. In Bengali, one question was replaced by a fragment of an option, which Param 2 found and no rule could.
+
+![A Tamil moral-scenario question: four different English answers, two different Tamil texts](extra/screenshots/8-tamil-moral-scenario.png)
+
+![OpenAI's human Hindi translation: fractions turned into dates](extra/screenshots/9-human-hindi-dates.png)
+
+All the examples above can be read in the app: choose a language on the front page, then a kind of fault.
+
+## Why this matters to BharatGen
+
+* **BharatGen reports results on translated tests.** PARAM-1 was evaluated on MMLU-Hi and a Hindi HellaSwag ([PARAM-1 paper](https://arxiv.org/abs/2507.13390)). Comparisons of Indian foundation models rely on such sets ([survey](https://arxiv.org/pdf/2608.11891)). When 5–14% of a test is broken, the ceiling is no longer 100%, differences between models of a few points mean little, and a model can be blamed for a translator's mistake.
+* **Manual audits do not scale.** A manual audit of MILU, a native Indian benchmark, logged 156 duplicate-option cases and hundreds of translation defects. Checking 168,504 items by hand is not possible. Automated audits we found use machine-translation metrics or a language-model judge, and only for European languages ([EU20 study](https://arxiv.org/pdf/2604.01957)). We found no tool that checks Indian-language benchmarks item by item with an embedding model alone.
+* **It plays to Param 2's strength.** BharatGen reports that matching a sentence to its translation is where Param 2 leads most clearly: 87.7 against 81.2 for the next best model ([blog](https://bharatgen.com/blogs/introducing-param-2-embedding-model/)). Tulya's hardest check, whether each translated option still matches its own English option, is exactly that task.
+* **It gives back clean data.** For every audited set, Tulya offers the row numbers that passed every rule check, ready to download. A team can evaluate on the clean rows the same day.
+
+## Try it
+
+**Online:** [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app). The site can check a question of your own with the event key until its credits run out. The audited sets never need a key.
+
+1. **Read the broken questions.** On the front page, choose a language, then *See the broken questions*. Choose a kind of fault. Each card shows the English beside the translation, with the right answer in black and the faulty options in red.
+2. **Download the clean rows** of a set: the button is on every set's page.
+3. **Check your own question.** Under *Check a question*, start from a real example or paste an English question, its options, the right answer and the translation, then press the round button.
+
+**On your computer** (Python 3.12 or newer):
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python src/server.py
+.venv/bin/python src/server.py          # then open http://localhost:8000
 ```
 
 On Windows:
@@ -49,170 +104,214 @@ python -m venv .venv
 .venv\Scripts\python src\server.py
 ```
 
-Open http://localhost:8000 and try these:
-
-1. **Read a gap.** On the front page, choose *Read both versions*. Each missing point can be read in the other languages that have it.
-2. **See all 22 languages.** Under *Check a translation*, start from the example *One passage in all 22 languages* and press *Check*. We removed sentences from 16 of the versions. Tulya finds them.
-3. **Break something yourself.** Open the example *Crop support prices*, delete a line or change a figure, and check again.
-
-All of this works without a key, because the vectors of these sentences are in the repository. To check your own text, copy `.env.example` to `.env` and put your Param 2 key in it. Visitors can also enter their own key on the page.
-
-It works from the command line too, for example as a last check before publishing:
+**Audit a whole benchmark from the command line.** One JSON object per line, with `question`, `options`, `answer` (an index or a letter), `translated_question`, `translated_options` and `language`:
 
 ```bash
 cd src
-python -m tulya --strict ../extra/example/pension-english.txt ../extra/example/pension-tamil.txt
+python -m tulya.bench ../extra/example/benchmark-items.jsonl            # rules only: free, no key
+python -m tulya.bench ../extra/example/benchmark-items.jsonl --model    # also Param 2 (needs a key)
+python -m tulya.bench my-items.jsonl --strict                           # status 1 if any item is broken
 ```
 
-It lists the missing points and, with `--strict`, ends with an error code if there are any.
+It prints one verdict per item as JSON, and counts at the end. On the five example items it reports four broken and one weakened.
 
-## Who it is for
-
-| Who | What they do with it |
-|---|---|
-| **Government language desks and translators** | Check a translation before it goes out, the way you run a spell-check |
-| **Newsrooms and citizens' groups** | See what a version leaves out, with the exact sentence to quote |
-| **Readers** | Read a missing point in another language they know, from the official version of that language |
-| **Teams that build AI for Indian languages** | Save the matched sentences as a TMX file, and see which translated pages are complete before training on them |
-
-## What it does
-
-* Compares an original with up to 22 translations at once. Paste text, upload a .txt, .docx, .odt or .pdf file or a saved web page, or give a PIB link and Tulya collects every language version itself.
-* Marks every point as *said*, *left out*, or *said loosely, please check*. It also shows points that only the translation has.
-* Compares the figures. It reads digits in every Indian script, and words like *lakh*, *crore* and *ढाई*.
-* Shows how earlier official notices in that language put something close to the missing point. These are sentences that people wrote. Tulya never writes a translation.
-* Speaks English, Hindi, Marathi, Bengali and Tamil itself.
+To use Param 2, copy `.env.example` to `.env` and put your key in it.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Original and<br/>translations] --> B[Cut into points<br/>by rules]
-  B --> C[One vector per point<br/>Param 2 Embedding]
-  C --> D[Take the average<br/>vector away]
-  D --> E[Align: every sentence<br/>may vouch only once]
-  B --> F[Compare figures<br/>by rules]
-  E --> G[Said, left out,<br/>please check]
-  F --> H[Wrong figures]
+  A[English item and<br/>its translation] --> B[Pair every field:<br/>question, option A, B, ...]
+  B --> R[Rules: equal options,<br/>lost numbers, dates,<br/>loops, cut text]
+  B --> E[Param 2 Embedding:<br/>one vector per field]
+  E --> C[Take each language's<br/>usual direction away]
+  C --> O[Match options one to one]
+  C --> S[Options that mean the same]
+  C --> D[Question drift]
+  R --> V[Verdict: broken, weakened,<br/>worth a look, clean]
+  O --> V
+  S --> V
+  D --> V
 ```
 
-**Why not simply look for the closest sentence?** In the Tamil pension notice, one English point that is *missing* has a similarity of 0.728 with its closest Tamil sentence. Another point that is *there* has 0.721, with the same sentence. No cut-off can separate the two. Tulya can: that Tamil sentence is already the translation of other points, so it cannot vouch for one more.
+### 1. Pairing
 
-The steps, all of them plain arithmetic on Param 2's vectors:
+Each translated item is set beside its English original: the question with the question, option A with option A, and so on. Sarvam's sets carry the English in the same row order. OpenAI's sets follow `cais/mmlu` row for row: we checked that the subject and the answer key agree on all 14,042 rows. Sarvam's English matches `cais/mmlu` word for word on 14,032 of 14,042 rows, which also gives each Sarvam row its subject.
 
-1. **Points.** Rules cut every version into sentences, list items and table rows.
-2. **Vectors.** Param 2 turns each point into 2,048 numbers. This is the only step with AI.
-3. **Cleaning.** All sentences of one notice resemble each other, and every language shifts its vectors a little. Tulya takes the average away and compares each pair with its neighbours.
-4. **Aligning.** Tulya walks through both versions and picks the best set of matches. One sentence may match two or three, because translators split and join. Points that moved or were folded into another sentence are found in a second pass.
-5. **Figures.** Rules compare the numbers inside each matched pair.
+### 2. Rule checks, on every item
 
-**Why Param 2?** BharatGen reports that matching translations is where Param 2 leads most clearly: [87.7, against 81.2 for the next best model](https://bharatgen.com/blogs/introducing-param-2-embedding-model/). Most products use an embedding model for search. Tulya is built on the thing this model does best.
+| Check | What it looks for | Level |
+|---|---|---|
+| Right answer reads like a wrong one | Two options identical in the translation (same text after Unicode normalisation, spacing and the final full stop or danda) although different in English, one of them the right answer | broken |
+| Two wrong options read the same | The same, between two wrong options | weakened |
+| Fraction turned into a date | An English option like `5/4` and a translation with a month name like `4-May` | broken for the right answer, else weakened |
+| Number lost or changed | A number of the English question missing from the whole translated item, or a number of an option missing from its translation. Numbers are compared in any Indian script, with `1,00,000` read as `100000`. A lost single digit may only have been written as a word ("$1" as एक डॉलर), so it is only worth a look | broken (question, or the right answer), weakened (a wrong option), worth a look (single digits) |
+| Translation repeats itself | A word repeated four times in a row, or one word or short phrase making up more than 35% of a long text, where the English does not do so | broken |
+| Part of the question missing | A question of 120 characters or more whose translation is shorter than 45% of the usual length. The usual length is measured per language over whole benchmarks: Hindi translations, for instance, are 0.97 times as long as the English | broken |
+| Different number of options | The translation has more or fewer options | broken |
+| Left in English | An option of two or more English words left as it was | worth a look |
+
+These run on all 168,504 items in about a minute, with no model call.
+
+### 3. Param 2 checks, where vectors exist
+
+Every question and option, English and translated, becomes one Param 2 vector (2,048 numbers, no instruction). All the vectors of one language share a common direction that says "this is Hindi" more than what the text means. Tulya takes that direction away first (the usual vector of each language, measured on IN22, mixed with the average of the batch). This is the same correction that lifts Param 2's matching of English and Manipuri from 74.6% to 88.1% ([measured here](evaluation/README.md)).
+
+* **Options out of order.** For an item with up to six options that contain words, Tulya scores every one-to-one matching of translated to English options and keeps the best. If a different matching beats the given order by more than 0.35 in total similarity, and every moved option is at least 0.10 closer to its new partner than to its own, the options were translated from different English options. If the right answer moved, the answer key points to the wrong text: broken. Options like "4" or "x²" are left to the rules, since a vector of a single number says little.
+* **Two options mean the same.** Two translated options with a similarity of 0.86 or more, while their English originals are at least 0.25 less similar, no longer offer a choice.
+* **Question drift.** A translated question whose similarity to its English is below 0.45, and more than four spreads below the usual similarity in that language, is worth a look. The usual similarity is measured once on the human translations (Hindi 0.89, spread 0.05) and stored in [`src/data/bench/calibration.json`](src/data/bench/calibration.json), so a single item can be judged on its own.
+
+All cut-offs are written at the top of [`src/tulya/bench/meaning.py`](src/tulya/bench/meaning.py) and [`src/tulya/bench/rules.py`](src/tulya/bench/rules.py). One was changed after we read the results. The option-order gain started at 0.20, but two correct Bengali translations of "Wildfires" and "Floods" (দাবানল, বন্যা) were flagged at 0.21, so we raised it to 0.35 and added the per-option margin. We report that change here rather than hide it.
+
+### 4. Verdict
+
+Each item gets its worst level: **broken** (a model that knows the answer can fail it), **weakened** (still answerable, but a distractor is lost or changed), **worth a look**, or **clean**. The app and the command line show every issue with its evidence, for example "B and C both read: पैर".
 
 ## Every call to a model
 
-There is **one** model call in this repository: the function `_call()` in [`src/tulya/param2.py`](src/tulya/param2.py). It sends `POST /v1/embeddings` to Param 2 Embedding with up to 96 sentences and no instruction. There is no language model, no re-ranker and no other embedding model, neither in the product nor in the evaluation.
+There is **one** model call in this repository: the function `_call()` in [`src/tulya/param2.py`](src/tulya/param2.py). It sends `POST /v1/embeddings` to Param 2 Embedding with up to 96 texts and no instruction. Up to three requests go out at once. There is no language model, no re-ranker and no other embedding model, in the product or in the evaluation. Texts already seen are never sent again: vectors are cached per text.
 
 These are all the places that can reach it:
 
 | Where | When | What is sent |
 |---|---|---|
-| `POST /api/check` in [`src/server.py`](src/server.py) | Someone presses *Check* | Only sentences that Tulya has not seen before |
-| [`src/tulya/__main__.py`](src/tulya/__main__.py) | Someone uses the command line | The same |
-| [`src/build_notices.py`](src/build_notices.py) | We ran it once to prepare the 29 notices | Every sentence of their 430 versions. The vectors are in `src/data/vectors.npz` |
-| [`evaluation/in22_documents.py`](evaluation/in22_documents.py) | We ran it once to prepare the tests | The test sentences. The vectors are in `evaluation/vectors.npz` |
+| `POST /api/audit` in [`src/server.py`](src/server.py) | Someone presses the round button on *Check a question* | The question and options of the item, English and translated, if not seen before |
+| [`src/tulya/bench/__main__.py`](src/tulya/bench/__main__.py) | Someone runs `python -m tulya.bench --model` | The same, for every item of the file |
+| `POST /api/check` in [`src/server.py`](src/server.py) | Someone checks a notice under *Notices* | Sentences of the notice not seen before |
+| [`src/tulya/__main__.py`](src/tulya/__main__.py) | The notices command line | The same |
+| [`evaluation/bench_build.py`](evaluation/bench_build.py) | We ran it to audit the sample | 300 English items and their 12 translations: 16,427 texts. The vectors ship in `evaluation/bench_vectors.npz` |
+| [`evaluation/bench_seeded.py`](evaluation/bench_seeded.py) | We ran it for the seeded test | The cut questions only (everything else was cached) |
+| [`src/build_notices.py`](src/build_notices.py), [`evaluation/in22_documents.py`](evaluation/in22_documents.py) | We ran them once for the notices part | Notices and test sentences; their vectors ship in `src/data/vectors.npz` and `evaluation/vectors.npz` |
 
-The front page, the notices, the figures, the results page, the examples, uploads, PIB links and the TMX file make **no** model call. After every check the page says how many requests it made. Up to three requests go out at once, so a long release in 15 languages takes seconds.
+Pages that show the audited sets, the downloads and the rule checks make **no** model call. After every check, the page says how many requests it made and how many tokens they cost.
 
-**The live site** runs the same code. The event key is a secret of the server: it is in neither the repository nor the page. So that the credits last for everyone, new text read with that key is limited to 150,000 tokens a day for one visitor and 400,000 a day for all of them, on each server. Sentences seen before cost nothing. A visitor can also give their own key, which is used for that one check and not stored.
-
-With the first event key we sent 213 requests, 19,777 sentences and 990,984 tokens for everything in this repository: 402,307 tokens for the notices, 576,758 for the tests and 11,919 for experiments. A few trial calls before we kept a log are not counted. The second key, from 17 December, serves the live site. Before submitting we used about 14,000 of its tokens to test the finished app.
+**Keys and credits.** The first event key's 100 credits went into the notices part (213 requests, 990,984 tokens). The second key built the benchmark audit: 380,463 tokens for the sample, 30,867 for the seeded test, 3,286 for two probes of the token cost and 13,986 for testing the notices app. It serves the live site, which rations it: new text read with the site's key is limited to 150,000 tokens a day per visitor and 400,000 a day in all, on each server. A teammate's key is stored as a backup secret on the server. A visitor can also give their own key, which is used for that one check and not stored.
 
 ## Does it work?
 
-We removed 9,210 sentences from professional translations in all 22 languages and asked four methods what was gone. All cut-offs were chosen on other documents.
+### Breaking good translations on purpose
 
-| Method | Gaps found | Alarms that were right |
-|---|---|---|
-| **Tulya** | **98.0%** | **97.2%** |
-| Param 2, closest sentence | 97.6% | 72.0% |
-| Keyword search | 75.7% | 41.2% |
-| Sentence length | 7.5% | 56.2% |
+We took the human translations (OpenAI MMMLU, Hindi and Bengali) of the 300 sampled questions: 600 items. 587 of them had no flag of any kind and were used. We broke each one in six ways that machine translation breaks items, and counted how often the audit noticed ([`evaluation/bench_seeded.py`](evaluation/bench_seeded.py)):
 
-* **On real notices:** 12 official translations were read in full. 89 of Tulya's 94 alarms were right, and it found 89 of 93 gaps. An AI assistant did the reading, not native speakers.
-* **On figures:** Tulya noticed 89.1% of 7,083 figures that we falsified. In the 401 official translations it raised 20 alerts, and all 20 were real mistakes.
+| What we broke | Items | Rules alone | Param 2 alone | Tulya (both) |
+|---|---|---|---|---|
+| The right answer and a wrong option trade places | 520 | 7.3% | 76.9% | **78.5%** |
+| A wrong option becomes the right answer's text | 520 | 100.0% | 5.2% | **100.0%** |
+| A number of two or more digits in the question is changed | 130 | 89.2% | 0.8% | **89.2%** |
+| The question keeps only its first 40% | 257 | 91.1% | 4.3% | **91.1%** |
+| The question is replaced by another item's | 587 | 34.9% | 99.3% | **99.3%** |
+| The question becomes one word, repeated | 587 | 98.5% | 93.2% | **99.3%** |
 
-You can repeat every test without a key. The 54 automatic checks take seconds: `pytest evaluation/test_tulya.py`. The details, the sample outputs and the weak spots are in [`evaluation/README.md`](evaluation/README.md).
+Rules and Param 2 see different faults. A swapped answer key is invisible to rules: the words are all still there. A changed number is invisible to an embedding model: "15" and "22" sit in the same place. Together they catch what neither catches alone.
 
-## What we found out about Param 2
+Two limits of this test. The breakages are made by us, like real faults but not the same as them. And the cut-offs were set on the same human translations, so the test measures how much each check sees, not how it would do on a new benchmark. That is why we also read real flags.
 
-These may help anyone who builds on the model. [The measurements are here.](evaluation/README.md#what-we-found-out-about-param-2-embedding)
+### Reading the alarms
 
-* **Manipuri, its weakest language, gets much better without training.** Take the average vector of the language away, then compare with the nearest neighbours. Picking the right English–Manipuri pair out of 240 goes from 74.6% to 88.1%. Over all 253 pairs of languages, the errors fall by 42%. Twelve sentences are enough to know the average.
-* **One byte per number is enough,** and so are the first 512 numbers. The vectors of 430 notices and translations fit in a 17 MB file.
-* **Two joined sentences have almost the average of their two vectors** (similarity 0.966). Tulya tries thousands of ways to join sentences without one more call.
+* **On human translations** (the 600 items above, unbroken): 13 were flagged as they are. An AI coding assistant read all 13 with the English beside them. All 6 broken or weakened flags were real faults (four fraction-to-date items, UN/NATO, a right answer overwritten by another option). Of the 7 "worth a look" flags, 3 were real (the replaced Bengali question, "year 1" dropped from a tax question, "2 over 3" turned into "2 over 5") and 4 were numbers written as words.
+* **On machine translation:** 20 broken Hindi items picked at random (seed 99) were read the same way. All 20 were real faults, as described [above](#five-findings-each-one-checked-by-reading-the-items).
+* **Param 2 flags in the sample:** we read each drift and same-meaning flag in four sets. Five drifts were real ("meiosis" became a word for haemorrhoids in Bengali, "straw person fallacy" became "snowfall fallacy", a question on attribution theory became one on the definition of health in Marathi). The one Marathi same-meaning flag pointed at "Vitamin K" turned into vitamin C.
+
+The reading was done by an AI coding assistant, not by native speakers, and it could see Tulya's verdicts. A review by native speakers is the first item under [What comes next](#what-comes-next).
+
+### Tests
+
+`pytest evaluation/test_tulya.py` runs 64 checks in a few seconds, with no key and no network. They cover every rule check on hand-made items, the Param 2 order check on real items from the shipped vectors, the API (including every way a request is refused), the notices part and the rule that Param 2 is the only model.
+
+To repeat the audit: `python evaluation/bench_build.py` downloads the sets from Hugging Face. It reruns the rules on all items, and with a key, the Param 2 sample. Add `--offline` to use the shipped vectors. `python evaluation/bench_seeded.py --offline` repeats the seeded test without a key.
+
+## Ideas we weighed before building
+
+We looked for what BharatGen and the Indian-language AI community need, then for what already exists. The comparison that led here:
+
+| Idea | Does it exist already? | Use to BharatGen | Fit for an embedding-only product | Could be shown with real data in a day |
+|---|---|---|---|---|
+| **Audit translated benchmarks item by item** (chosen) | Manual audits (MILU); automated ones with metrics or LLM judges for European languages only | Direct: cleaner evaluation of its own models | Strong: the key check is translation matching, Param 2's best task | Yes: two public translations, 168,504 items |
+| Find benchmark items hidden in pretraining corpora in another language | Studied in research, as a model behaviour, not as a corpus search for Indian languages | High | Good | No: finding a needle in billions of sentences needs far more than 100 credits |
+| Find what a translated government notice leaves out | Research on "semantic divergence" exists; no product for Indian notices | Indirect | Strong | Yes, and we built it first (below) |
+| Search for government schemes, laws or farm advice | Many products and hackathon entries | Low | Good | Yes, but not new |
+| Group public comments on a draft rule across 22 languages | Opinion tools exist (such as Pol.is); none across Indian languages | Indirect | Good | No: public comments in Indian languages are rarely published |
+| Detect plagiarism by translation in theses | Some commercial tools; little for Indian languages | Low | Good | Risky: it would accuse real people |
 
 ## Languages tested
 
-All 22 scheduled languages and English: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu.
-
-In 21 of them Tulya finds at least 96% of the gaps, and at least 94% of its alarms are right. Manipuri in Meetei Mayek script is the exception, with 95% and 76%.
+* **The benchmark audit:** Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu (Sarvam), and Hindi and Bengali (OpenAI). These are all the Indian languages these two translations cover. The rules and the command line work for any language, and *Check a question* accepts all 22 scheduled languages.
+* **The notices part:** all 22 scheduled languages and English (see below).
 
 ## What it cannot do
 
-* **It does not judge how well a point is translated.** In one Tamil notice, a price rise for safflower became a price for saffron. Tulya says that point is there. "Is eligible" and "is not eligible" also look alike to an embedding model.
-* **It does not read scans.** A photographed page has to go through OCR first. PDFs in Indian scripts can come out with a few wrong letters, so Word files or pasted text are safer.
-* **It does not say why a point is missing.** That is for a person to ask.
-* **The live site checks new text only while the event key has credits.** After that, the notices and the examples still work, and anyone can use their own key or their own server.
+* **It does not judge style.** A clumsy but faithful translation passes. Tulya looks for items that no longer test the same thing.
+* **Short options carry little meaning.** "4", "x²" or a single word like "Floods" are left to the rules. The order check misses about one swap in five, mostly between such short options.
+* **A lost "not" can hide.** "Is eligible" and "is not eligible" look alike to an embedding model. Kannada's moral scenarios were caught because the options became identical text, not because their meaning changed.
+* **Numbers written as words.** A number written as a word ("five" for 5) is not read as a number. A lost single digit is therefore only "worth a look", never "broken".
+* **The Param 2 checks ran on a sample** of 300 questions per set, to stay within the event's credits. The rule checks ran on every question.
+* **Our reading is not a native speaker's.** See [Does it work?](#does-it-work).
 
 ## What comes next
 
-1. **A review by native speakers,** one for each language, starting with Tamil, Bengali and Manipuri.
-2. **A check inside the publishing tool** of one language desk, so that a gap is seen before the notice goes out and not after.
-3. **Other texts that must be equal in every language:** court judgments, exam papers, draft rules under consultation, insurance and loan terms.
-4. **Lost meaning, not only lost sentences.** Tulya's matched pairs could teach Param 2 the difference between "eligible" and "not eligible".
-5. **Clean parallel text for BharatGen.** Run over the PIB archive, Tulya would sort out which of its translations are complete, and pair their sentences in 14 languages.
+1. **A review by native speakers**, starting with Tamil, Kannada and Odia, the sets with the most faults.
+2. **Every translated benchmark BharatGen uses**: ARC, HellaSwag, IndicXNLI, Global-MMLU, and BharatGen's own sets before they are published.
+3. **Param 2 on every item**, not a sample: about 3.2 million tokens (320 credits) for one language of MMLU with its English, measured at 0.25 tokens per English character and 0.29 per Hindi one.
+4. **Fixes, not only flags:** for a broken item, show the human translation of the same question where one exists. OpenAI's Hindi and Sarvam's Hindi cover the same 14,042 questions.
+5. **A check before a benchmark is released:** `python -m tulya.bench --strict` fails a build if any item is broken.
+
+## The same engine on public notices
+
+Tulya began as a check of public notices: India publishes one notice in many languages, and nobody checks that every version says the same. That part is still in the app under **Notices**, and its results stand:
+
+* We compared 29 Cabinet decisions of 2026 and their 401 official translations from the Press Information Bureau.
+* The Tamil notice on the Atal Pension Yojana never says that the pension is ₹1,000 to ₹5,000 a month. All 13 other versions do.
+* Eleven of 15 versions carry practically every point. Bengali carries 64 of every 100 and Tamil 46.
+* 19 wrong figures, such as ₹23,731 crore printed as ₹23.731 crore in a Bengali headline.
+* On 9,210 sentences removed from professional translations in all 22 languages, it finds 98.0% and 97.2% of its alarms are right. Keyword search manages 75.7% and 41.2%.
+
+How that part works and how it was tested is in [`evaluation/README.md`](evaluation/README.md). The slides and the demo video in [`extra/`](extra/) describe that part.
+
+<a name="folders"></a>
+## What is in the folders
+
+```
+src/
+  server.py              the web server (FastAPI)
+  tulya/bench/           the benchmark audit: items.py, rules.py (no model), meaning.py (Param 2),
+                         audit.py (verdicts), __main__.py (command line)
+  tulya/                 the shared engine: param2.py (the one model call), align.py, figures.py, ...
+  web/                   the pages: plain HTML, CSS and JavaScript, no build step
+  data/bench/            the audited sets: totals, examples, clean rows, calibration
+  data/                  the 29 notices with their results and vectors
+evaluation/
+  bench_sources.py       reads the benchmarks from Hugging Face, pairs every row
+  bench_build.py         the audit of all 12 sets, and the Param 2 sample
+  bench_seeded.py        the test with translations broken on purpose
+  bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
+  test_tulya.py          64 checks
+  results/               every number in this README
+extra/                   screenshots, example files, slides and video of the notices part
+```
+
+To put it online, `vercel deploy` works as it is. Add `BHARATGEN_API_KEY` as a secret environment variable so that it can check new text.
 
 ## Run it on your own model server
 
-The event API closes after the Embeddathon. Param 2 Embedding has open weights, and Tulya works with any server that offers `/v1/embeddings`. This is the command from [the model card](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B), on another port:
+The event API closes after the Embeddathon. Param 2 Embedding has open weights, and Tulya works with any server that offers `/v1/embeddings`. This is the command from [the model card](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B):
 
 ```bash
 docker run --gpus all -p 8001:8000 bharatgenai/vllm-openai-param2-embedding:v0.35.0 \
   bharatgenai/Param2-Embedding-1.4B --runner pooling --max-model-len 2048 --trust-remote-code
 ```
 
-Then set these in `.env`. We have not been able to test this ourselves, because it needs a GPU.
-
-```
-PARAM2_BASE_URL=http://localhost:8001/v1
-PARAM2_MODEL=bharatgenai/Param2-Embedding-1.4B
-```
-
-## What is in the folders
-
-```
-src/
-  server.py            the web server
-  build_notices.py     collects and compares the official notices
-  tulya/               the engine: param2.py (the model call), segment.py (points),
-                       align.py (matching), check.py, figures.py, memory.py, pib.py, readers.py
-  web/                 the pages, in plain HTML, CSS and JavaScript
-  data/                29 notices with their results and vectors
-evaluation/            tests, baselines, results
-extra/                 slides, demo video, screenshots, example files
-```
-
-To put it online, `vercel deploy` works as it is. Add `BHARATGEN_API_KEY` as a secret environment variable so that it can check new text.
+Then set `PARAM2_BASE_URL=http://localhost:8001/v1` and `PARAM2_MODEL=bharatgenai/Param2-Embedding-1.4B` in `.env`. We have not tested this ourselves, because it needs a GPU.
 
 ## Credits
 
 * **Model:** [Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) by BharatGen, Apache 2.0.
-* **Notices:** Press Information Bureau, Government of India, [pib.gov.in](https://pib.gov.in), as downloaded on 17 December 2026. Tulya is not connected with PIB.
+* **Benchmarks:** [sarvamai/mmlu-indic](https://huggingface.co/datasets/sarvamai/mmlu-indic) by Sarvam AI; [openai/MMMLU](https://huggingface.co/datasets/openai/MMMLU) by OpenAI, MIT; [cais/mmlu](https://huggingface.co/datasets/cais/mmlu) by Hendrycks and others, MIT. We show their items to point at faults; the faults are in the translations, not in the original questions, and we are grateful these sets are public at all.
+* **Notices:** Press Information Bureau, Government of India, [pib.gov.in](https://pib.gov.in). Tulya is not connected with PIB, Sarvam or OpenAI.
 * **Test sentences:** [IN22-Gen](https://huggingface.co/datasets/mteb/IN22-Gen) by AI4Bharat, CC BY 4.0.
-* **Ideas:** CSLS by Conneau and others (2018) for comparing with neighbours, and Gale and Church (1993) for aligning sentences.
-* **Type:** Anek by Ek Type and Noto by Google, SIL Open Font License.
-* **Libraries:** FastAPI, Uvicorn, NumPy, HTTPX, Beautiful Soup, lxml, pypdfium2, python-docx. For the tests also pandas, PyArrow and pytest.
-* **Help:** We built Tulya with an AI coding assistant (Claude Code). It also wrote the Hindi, Marathi, Bengali and Tamil of the interface, which no native speaker has reviewed yet. It is not part of the product.
+* **Ideas:** CSLS by Conneau and others (2018); Gale and Church (1993) for aligning sentences.
+* **Type:** Inter by Rasmus Andersson, Anek by Ek Type and Noto by Google, all SIL Open Font License.
+* **Libraries:** FastAPI, Uvicorn, NumPy, HTTPX, Beautiful Soup, lxml, pypdfium2, python-docx. For the evaluation also pandas, PyArrow and pytest.
+* **Help:** we built Tulya with an AI coding assistant (Claude Code). It also did the reading described under [Does it work?](#does-it-work). It is not part of the product.
 
 *Tulya* means "equal". The red mark is the kākapada, the crow's foot that scribes drew in Indian manuscripts where a word had been left out.
 

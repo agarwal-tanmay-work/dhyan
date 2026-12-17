@@ -1,4 +1,34 @@
-# How well does Tulya work?
+# How we tested Tulya
+
+Tulya has two parts. **The benchmark audit** checks translated multiple-choice tests (the main product). **The notices check** finds what a translated government notice leaves out (its first use). Both are tested here.
+
+## Part 1: the benchmark audit
+
+| File | What it does | Needs a key? |
+|---|---|---|
+| `bench_sources.py` | Reads Sarvam `mmlu-indic` (10 languages) and OpenAI `MMMLU` (Hindi, Bengali) from Hugging Face and pairs each row with its English | No |
+| `bench_build.py` | Rule checks on all 168,504 items; rules and Param 2 on a sample of 300 items per set (seed 2026, questions of at most 1,000 characters); writes `src/data/bench/` and `results/bench_audit.json` | Only for new vectors (`--offline` uses `bench_vectors.npz`) |
+| `bench_seeded.py` | Breaks 587 unflagged human translations in six ways and counts what each check finds; writes `results/bench_seeded.json` | No, with `--offline` |
+| `test_tulya.py` | 64 checks of the code, including every rule on hand-made items | No |
+
+### Broken on purpose
+
+| What we broke | Items | Rules alone | Param 2 alone | Both |
+|---|---|---|---|---|
+| The right answer and a wrong option trade places | 520 | 7.3% | 76.9% | **78.5%** |
+| A wrong option becomes the right answer's text | 520 | 100.0% | 5.2% | **100.0%** |
+| A number of two or more digits in the question is changed | 130 | 89.2% | 0.8% | **89.2%** |
+| The question keeps only its first 40% | 257 | 91.1% | 4.3% | **91.1%** |
+| The question is replaced by another item's | 587 | 34.9% | 99.3% | **99.3%** |
+| The question becomes one word, repeated | 587 | 98.5% | 93.2% | **99.3%** |
+
+Of the 600 human-translated items in the sample, 13 were flagged before anything was broken. Read with the English beside them: all 6 broken or weakened flags were real faults; of 7 "worth a look" flags, 3 were real and 4 were numbers written as words. 20 random broken items of Sarvam's Hindi were all real faults. The reading was done by an AI coding assistant, not by native speakers. The full per-set results are in the main [README](../README.md#what-tulya-found) and in `results/bench_audit.json`.
+
+### One change made after looking
+
+The option-order check first needed a gain of 0.20. Two correct Bengali translations of "Wildfires" and "Floods" passed it at 0.21, so it became 0.35 with a margin of 0.10 per moved option. The drift check first measured each batch against itself, which hid a batch where every question was replaced (0% found); it now uses the human-translation yardstick in `calibration.json` (99.3% found). Both changes are in the numbers above.
+
+## Part 2: the notices check
 
 Every test here runs on your machine **without an API key**. The vectors of all the test sentences are in this repository.
 
@@ -9,7 +39,7 @@ python evaluation/seeded_gaps.py       # test 1, about a minute (first downloads
 python evaluation/score_review.py      # test 2
 python evaluation/figure_slips.py      # test 3
 python evaluation/model_findings.py    # what we found out about Param 2
-pytest evaluation                      # 54 checks of the code itself
+pytest evaluation                      # 64 checks of the code itself
 ```
 
 | | What we did | What Tulya did |
