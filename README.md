@@ -138,7 +138,7 @@ Chance is 1.7%. A keyword router cannot cross from English examples to Tamil req
 | Work in at least two languages | Tested in 13 languages on written turns, 7 on real MASSIVE requests, 10 for the benchmark audit, 22 for the notices check |
 | API access only for the registered team, never shared | The key lives in `.env` (ignored by git) and as a hidden server secret. It is never in the code or the page |
 | Open-source libraries and public datasets with credit | See [Credits](#credits) |
-| A short evaluation of how well it works | [How well it listens](#how-well-it-listens), [evaluation/README.md](evaluation/README.md), 83 automatic checks |
+| A short evaluation of how well it works | [How well it listens](#how-well-it-listens), [evaluation/README.md](evaluation/README.md), 85 automatic checks |
 
 ---
 
@@ -337,7 +337,7 @@ The reading was done by an AI coding assistant, not by native speakers, and it c
 
 ### Tests
 
-`pytest evaluation/test_tulya.py` runs 83 checks in a few seconds, with no key and no network. They cover every rule check on hand-made items, the Param 2 order check on real items from the shipped vectors, the API (including every way a request is refused), the notices part and the rule that Param 2 is the only model.
+`pytest evaluation/test_tulya.py` runs 85 checks in a few seconds, with no key and no network. They cover every rule check on hand-made items, the Param 2 order check on real items from the shipped vectors, the API (including every way a request is refused), the notices part and the rule that Param 2 is the only model.
 
 To repeat the audit: `python evaluation/bench_build.py` downloads the sets from Hugging Face. It reruns the rules on all items, and with a key, the Param 2 sample. Add `--offline` to use the shipped vectors. `python evaluation/bench_seeded.py --offline` repeats the seeded test without a key.
 
@@ -407,7 +407,7 @@ evaluation/
   bench_build.py         the audit of all 12 sets, and the Param 2 sample
   bench_seeded.py        the test with translations broken on purpose
   bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
-  test_tulya.py          83 checks
+  test_tulya.py          85 checks
   results/               every number in this README
 extra/                   slides and demo videos: dhyan-*, audit-* (benchmarks), notices-*; video/ is the
                          Remotion source of dhyan-demo.mp4;

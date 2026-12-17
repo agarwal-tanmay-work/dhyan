@@ -21,7 +21,7 @@ Tulya has three parts: **Dhyan**, a listening layer for AI call centres, and two
 | `bench_sources.py` | Reads Sarvam `mmlu-indic` (10 languages) and OpenAI `MMMLU` (Hindi, Bengali) from Hugging Face and pairs each row with its English | No |
 | `bench_build.py` | Rule checks on all 168,504 items; rules and Param 2 on a sample of 300 items per set (seed 2026, questions of at most 1,000 characters); writes `src/data/bench/` and `results/bench_audit.json` | Only for new vectors (`--offline` uses `bench_vectors.npz`) |
 | `bench_seeded.py` | Breaks 587 unflagged human translations in six ways and counts what each check finds; writes `results/bench_seeded.json` | No, with `--offline` |
-| `test_tulya.py` | 83 checks of the code, including every rule and every route | No |
+| `test_tulya.py` | 85 checks of the code, including every rule and every route | No |
 
 ### Broken on purpose
 

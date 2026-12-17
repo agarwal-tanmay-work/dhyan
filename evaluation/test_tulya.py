@@ -409,3 +409,34 @@ def test_the_listening_api_checks_its_input(web):
                  {"turns": [{"speaker": "caller", "text": "hi"}] * 61}]:
         assert web.post("/api/listen", json=body).status_code == 422
     assert web.post("/api/reply", json={"english": "", "translated": "x"}).status_code == 422
+
+
+# The one-model rule: Param 2 Embedding is the only AI model the product may use.
+OTHER_MODELS = ("openai", "anthropic", "transformers", "sentence_transformers", "torch", "tensorflow",
+                "cohere", "google.generativeai", "google.genai", "langchain", "llama_cpp", "ollama",
+                "mistralai", "vertexai", "speech_recognition", "whisper", "onnxruntime")
+
+
+def test_no_other_model_library_is_imported_by_the_product():
+    found = []
+    for path in (ROOT / "src").rglob("*.py"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"\s*(?:from|import)\s+([\w.]+)", line)
+            if m and any(m.group(1) == name or m.group(1).startswith(name + ".") for name in OTHER_MODELS):
+                found.append(f"{path.name}: {line.strip()}")
+    assert not found, found
+
+
+def test_only_param2_py_calls_a_model_and_only_once():
+    callers = [p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.py")
+               if re.search(r"httpx\.(post|Client)|urlopen|requests\.post", p.read_text(encoding="utf-8"))]
+    # pib.py fetches press-release pages from pib.gov.in, which is not a model.
+    assert callers == ["src/tulya/param2.py", "src/tulya/pib.py"], callers
+    pib = (ROOT / "src" / "tulya" / "pib.py").read_text(encoding="utf-8")
+    assert "embeddings" not in pib and "bharatgen" not in pib.lower()
+    hosts = {h for h in re.findall(r"https://([\w.-]+)", pib)}
+    assert hosts <= {"pib.gov.in", "www.pib.gov.in"}, hosts
+    web = [p.name for p in (ROOT / "src" / "web").rglob("*.js") if "embeddings" in p.read_text(encoding="utf-8")]
+    assert not web, web
+    source = (ROOT / "src" / "tulya" / "param2.py").read_text(encoding="utf-8")
+    assert source.count("httpx.post(") == 1
