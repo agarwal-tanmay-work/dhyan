@@ -1,6 +1,7 @@
 // Routes and the parts of the page that never change.
 
 import { audit, benchSet, home as benchHome, method } from "./bench.js";
+import { desk, live, routes } from "./dhyan.js";
 import { check } from "./check.js";
 import { h } from "./dom.js";
 import { home as notices } from "./home.js";
@@ -12,10 +13,13 @@ const main = document.getElementById("main");
 
 // #/route/argument/argument -> the page that draws it. The notices are Tulya's first use.
 const PAGES = {
-  "": { draw: benchHome, nav: "bench" },
-  bench: { draw: benchSet, nav: "bench" },
-  audit: { draw: audit, nav: "audit" },
-  method: { draw: method, nav: "method" },
+  "": { draw: live, nav: "live" },
+  desk: { draw: desk, nav: "desk" },
+  routes: { draw: routes, nav: "routes" },
+  audits: { draw: benchHome, nav: "audits" },
+  bench: { draw: benchSet, nav: "audits" },
+  audit: { draw: audit, nav: "audits" },
+  method: { draw: method, nav: "audits" },
   notices: { draw: notices, nav: "notices", card: true },
   notice: { draw: notice, nav: "notices", card: true },
   check: { draw: check, nav: "notices", card: true },
@@ -32,12 +36,13 @@ function frame(page) {
   const link = (id, href) => h("a", { href, "aria-current": page === id ? "page" : null }, t(`nav.${id}`));
   document.querySelector(".skip").textContent = t("skip");
   document.getElementById("top").replaceChildren(
-    h("a", { class: "brand", href: "#/" }, mark(), "Tulya"),
+    h("a", { class: "brand", href: "#/" }, mark(), "Dhyan", h("span", { class: "brand-sub" }, "by Tulya")),
     h("nav", { class: "nav", "aria-label": t("nav.label") },
-      link("bench", "#/"), link("audit", "#/audit"), link("method", "#/method"), link("notices", "#/notices")));
+      link("live", "#/"), link("desk", "#/desk"), link("routes", "#/routes"), link("audits", "#/audits"), link("notices", "#/notices")));
   document.getElementById("bottom").replaceChildren(
     h("strong", {}, t("foot.title")),
     h("p", {}, t("foot.model")),
+    h("p", {}, "Dhyan (ध्यान) means attention. Example calls on this site were written by us; topic tests use MASSIVE by Amazon, CC BY 4.0."),
     h("p", {}, "Benchmarks: sarvamai/mmlu-indic and openai/MMMLU on Hugging Face, with cais/mmlu. Notices: Press Information Bureau, Government of India. Test set: IN22-Gen by AI4Bharat, CC BY 4.0. Type: Inter, Anek and Noto, SIL Open Font License."));
 }
 

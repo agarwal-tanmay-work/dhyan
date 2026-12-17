@@ -184,7 +184,7 @@ export async function benchSet(id = "sarvam-ta", kind = "") {
   return [
     h("section", { class: "card wrap" },
       h("div", { class: "page-head" },
-        h("a", { class: "crumb", href: "#/" }, h("span", { class: "round", "aria-hidden": "true", style: "width:36px;height:36px" }, icon('<path d="M15 6l-6 6 6 6"/>')), "All benchmarks"),
+        h("a", { class: "crumb", href: "#/audits" }, h("span", { class: "round", "aria-hidden": "true", style: "width:36px;height:36px" }, icon('<path d="M15 6l-6 6 6 6"/>')), "All benchmarks"),
         h("h1", {}, `${spoken(set.language)} MMLU, ${source.how}`),
         h("p", { class: "lead" }, `${number(set.rules.items)} questions from `, h("a", { href: source.link, target: "_blank", rel: "noopener" }, source.name),
           `, each checked against its English original. ${percent(set.rules.broken, set.rules.items)} no longer test what they should.`),

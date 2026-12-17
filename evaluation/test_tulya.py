@@ -354,3 +354,58 @@ def test_param2_is_the_only_model():
     assert not re.search(others, (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.I)
     for path in (ROOT / "src" / "web").glob("*.js"):
         assert not re.search(r"https?://(?!pib\.gov\.in|www\.w3\.org)", path.read_text(encoding="utf-8")), path
+
+
+# ------------------------------------------------------------------ Dhyan: listening to a call
+
+from dhyan import mcp as dhyan_mcp  # noqa: E402
+from dhyan.listen import Turn as CallTurn  # noqa: E402
+from dhyan.listen import listen  # noqa: E402
+from dhyan.routes import choose  # noqa: E402
+
+
+@pytest.mark.parametrize(("signals", "strain", "history", "route"), [
+    ({"distress", "anger", "wants_human"}, 0, {}, "safety"),          # safety before everything
+    ({"urgency", "fear"}, 0, {}, "emergency"),
+    ({"wants_human", "anger"}, 0, {}, "human"),
+    ({"anger", "sadness"}, 0, {}, "angry_and_sad"),                    # not handled like anger alone
+    ({"anger"}, 0, {}, "de_escalate"),
+    ({"sadness"}, 0, {}, "gentle"),
+    ({"fear"}, 0, {}, "afraid"),
+    ({"anger"}, 6.0, {}, "escalate"),                                  # strain over several turns
+    ({"abuse"}, 0, {}, "boundary"), ({"abuse"}, 0, {"abuse": 1}, "escalate"),
+    ({"confusion"}, 0, {}, "simplify"), ({"confusion"}, 0, {"confusion": 2}, "escalate"),
+    ({"repeat"}, 0, {}, "simplify"), ({"loop"}, 0, {}, "change_approach"),
+    ({"satisfied"}, 0, {}, "close"), (set(), 0, {}, "continue"),
+])
+def test_every_feeling_has_its_route(signals, strain, history, route):
+    assert choose(signals, strain, history).id == route
+
+
+def test_example_calls_take_their_routes_from_shipped_vectors():
+    param2.cache.preload(ROOT / "src" / "data" / "dhyan" / "anchors.npz")
+    js = (ROOT / "src" / "web" / "calls.js").read_text(encoding="utf-8")
+    calls = {cid: [CallTurn(s, t) for s, t in re.findall(r'\["(caller|agent)", "([^"]+)"\]', body)]
+             for cid, body in re.findall(r'\{ id: "(\w+)".*?turns: \[(.*?)\] \}', js, re.S)}
+    final = {cid: [h for h in listen(turns) if h.speaker == "caller"][-1].route["id"] for cid, turns in calls.items()}
+    assert final == {"refund": "human", "loss": "angry_and_sad", "card": "emergency", "confused": "close", "abuse": "escalate", "distress": "safety"}
+
+
+def test_the_mcp_server_speaks_the_protocol():
+    hello = dhyan_mcp.answer({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
+    assert hello["result"]["serverInfo"]["name"] == "dhyan"
+    tools = dhyan_mcp.answer({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
+    assert {t["name"] for t in tools} == {"listen_to_call", "check_reply", "list_routes"}
+    assert dhyan_mcp.answer({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+    assert "error" in dhyan_mcp.answer({"jsonrpc": "2.0", "id": 3, "method": "no/such"})
+    routes = dhyan_mcp.answer({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "list_routes", "arguments": {}}})
+    assert "safety" in json.loads(routes["result"]["content"][0]["text"])
+
+
+def test_the_listening_api_checks_its_input(web):
+    assert "safety" in web.get("/api/listen/routes").json()["routes"]
+    assert web.get("/api/listen/evaluation").status_code == 200
+    for body in [{"turns": []}, {"turns": [{"speaker": "robot", "text": "hi"}]}, {"turns": [{"speaker": "caller", "text": "x" * 2001}]},
+                 {"turns": [{"speaker": "caller", "text": "hi"}] * 61}]:
+        assert web.post("/api/listen", json=body).status_code == 422
+    assert web.post("/api/reply", json={"english": "", "translated": "x"}).status_code == 422

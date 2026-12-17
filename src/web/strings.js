@@ -4,9 +4,9 @@ import { setNaming } from "./languages.js";
 
 
 const EN = {
-  "title": "Tulya: is a translated benchmark still the same test?",
+  "title": "Dhyan: a listening layer for AI call centres, in every Indian language",
   "skip": "Skip to the content",
-  "nav.label": "Main", "nav.bench": "Benchmarks", "nav.audit": "Check a question", "nav.method": "How it works", "nav.notices": "Notices",
+  "nav.label": "Main", "nav.live": "Live call", "nav.desk": "Supervisor", "nav.routes": "Routes", "nav.audits": "Audits", "nav.notices": "Notices",
   "nav.language": "Language of this page",
   "back": "All notices",
   "broken": "This page did not load", "broken.text": "Please check the connection and try again.",

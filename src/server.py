@@ -29,6 +29,14 @@ sys.path.insert(0, str(HERE))
 from tulya import memory, param2, pib, report, segment  # noqa: E402
 from tulya.bench import Item, Pair, audit_pairs  # noqa: E402
 from tulya.bench.audit import card  # noqa: E402
+from dhyan.listen import Turn as CallTurn, as_dict, listen  # noqa: E402
+from dhyan.reply import check_reply  # noqa: E402
+from dhyan.routes import ROUTES  # noqa: E402
+from dhyan.signals import NAMES as SIGNAL_NAMES, SIGNALS  # noqa: E402
+
+ANCHORS = HERE / "data" / "dhyan" / "anchors.npz"
+if ANCHORS.exists():
+    param2.cache.preload(ANCHORS)
 from tulya.check import Version  # noqa: E402
 from tulya.languages import LANGUAGES, detect  # noqa: E402
 from tulya.readers import Unreadable, read_file  # noqa: E402
@@ -81,6 +89,28 @@ class AuditItem(BaseModel):
     english: Original
     translated: Question
     language: str = Field(default="", max_length=8)
+
+
+Line = Annotated[str, StringConstraints(max_length=2000)]
+
+
+class CallLine(BaseModel):
+    speaker: str = Field(pattern="^(caller|agent)$")
+    text: Line
+    language: str = Field(default="", max_length=8)
+
+
+class ListenRequest(BaseModel):
+    turns: list[CallLine] = Field(min_length=1, max_length=60)
+    topics: dict[str, list[Line]] = Field(default_factory=dict, max_length=40)
+    key: str = Field(default="", max_length=200)
+
+
+class ReplyRequest(BaseModel):
+    english: str = Field(min_length=1, max_length=4000)
+    translated: str = Field(min_length=1, max_length=6000)
+    language: str = Field(default="", max_length=8)
+    key: str = Field(default="", max_length=200)
 
 
 class AuditRequest(BaseModel):
@@ -220,6 +250,75 @@ def check(body: CheckRequest, request: Request):
     result = report.build(source, versions, memory.shipped())
     result["usage"] = {**usage.__dict__, "seconds": round(time.time() - started, 2)}
     return result
+
+
+# ------------------------------------------------------------------ Dhyan: listening to a call
+
+def _rationed(who: str, key: str | None, texts: list[str]) -> JSONResponse | None:
+    if key is None and param2.count_unknown(texts) > 0 and not _share_left(who):
+        return JSONResponse({"code": "share", "sentences": param2.count_unknown(texts),
+                             "reason": "This site's share of Param 2 credits for today is used up."}, 503)
+    return None
+
+
+def _spend(who: str, key: str | None, usage: param2.Usage) -> None:
+    if key is None:
+        _spent[who] += usage.tokens
+        _spent[""] += usage.tokens
+
+
+@app.get("/api/listen/routes")
+def listen_routes() -> dict:
+    """The signals Dhyan listens for and every route it can choose, for agents that plug in."""
+    return {"signals": {k: {"name": SIGNAL_NAMES[k], "examples": v} for k, v in SIGNALS.items()},
+            "routes": {k: {"name": r.name, "action": r.action, "to": r.to, "steps": list(r.steps)} for k, r in ROUTES.items()}}
+
+
+@app.get("/api/listen/evaluation")
+def listen_evaluation() -> FileResponse:
+    return FileResponse(HERE / "data" / "dhyan" / "evaluation.json", media_type="application/json")
+
+
+@app.post("/api/listen")
+def listen_call(body: ListenRequest, request: Request):
+    """What each turn of a call says about the caller, and what the agent should do next."""
+    who = _visitor(request)
+    key = body.key.strip() or None
+    topics = {name: [e for e in examples if e.strip()][:10] for name, examples in body.topics.items() if any(e.strip() for e in examples)}
+    texts = [t.text for t in body.turns] + [e for ex in topics.values() for e in ex]
+    if param2.count_unknown(texts):          # only work for the model counts against a visitor
+        _slow_down(who)
+    if (refused := _rationed(who, key, texts)):
+        return refused
+    usage, started = param2.Usage(), time.time()
+    try:
+        heard = listen([CallTurn(t.speaker, t.text, t.language) for t in body.turns], topics or None, api_key=key, usage=usage)
+    except param2.ModelUnavailable as problem:
+        return JSONResponse({"code": problem.code, "reason": problem.reason, "sentences": problem.sentences}, 503)
+    finally:
+        _spend(who, key, usage)
+    last = next((h for h in reversed(heard) if h.speaker == "caller"), None)
+    return {"turns": [as_dict(h) for h in heard], "now": as_dict(last) if last else None,
+            "usage": {**usage.__dict__, "seconds": round(time.time() - started, 2)}}
+
+
+@app.post("/api/reply")
+def reply_check(body: ReplyRequest, request: Request):
+    """Before the agent speaks: does the translated reply keep every point and figure of the English one?"""
+    who = _visitor(request)
+    key = body.key.strip() or None
+    if param2.count_unknown([body.english, body.translated]):
+        _slow_down(who)
+    if (refused := _rationed(who, key, [body.english, body.translated])):
+        return refused
+    usage = param2.Usage()
+    try:
+        found = check_reply(body.english, body.translated, body.language if body.language in LANGUAGES else "", api_key=key, usage=usage)
+    except param2.ModelUnavailable as problem:
+        return JSONResponse({"code": problem.code, "reason": problem.reason, "sentences": problem.sentences}, 503)
+    finally:
+        _spend(who, key, usage)
+    return {**found, "usage": usage.__dict__}
 
 
 # ------------------------------------------------------------------ translated benchmarks

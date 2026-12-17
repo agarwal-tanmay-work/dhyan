@@ -1,0 +1,86 @@
+{
+ "written_turns": {
+  "turns": 70,
+  "right": 65,
+  "misses": [
+   {
+    "expected": "de_escalate",
+    "got": "emergency",
+    "language": "ta",
+    "text": "நான் ஒரு மணி நேரமாக காத்திருக்கிறேன், யாரும் உதவவில்லை."
+   },
+   {
+    "expected": "de_escalate",
+    "got": "afraid",
+    "language": "gu",
+    "text": "હું ખૂબ જ પરેશાન છું, કોઈ મદદ નથી કરતું."
+   },
+   {
+    "expected": "angry_and_sad",
+    "got": "de_escalate",
+    "language": "hi",
+    "text": "मेरी माँ के इलाज का पैसा अटका है और आप लोग बार-बार टाल रहे हो, मुझे बहुत गुस्सा और दुख है।"
+   },
+   {
+    "expected": "angry_and_sad",
+    "got": "de_escalate",
+    "language": "en",
+    "text": "I'm furious and heartbroken, my father's pension has been stuck for months and nobody cares."
+   },
+   {
+    "expected": "angry_and_sad",
+    "got": "continue",
+    "language": "ta",
+    "text": "என் அம்மாவின் மருத்துவச் செலவுக்கான பணம் சிக்கியுள்ளது, எனக்கு கோபமும் வருத்தமும் வருகிறது."
+   }
+  ]
+ },
+ "massive": {
+  "topics": 59,
+  "examples_per_topic": 5,
+  "languages": {
+   "hi": {
+    "centred": 0.67,
+    "raw": 0.685,
+    "keywords": 0.0
+   },
+   "bn": {
+    "centred": 0.65,
+    "raw": 0.645,
+    "keywords": 0.01
+   },
+   "ta": {
+    "centred": 0.605,
+    "raw": 0.615,
+    "keywords": 0.005
+   },
+   "te": {
+    "centred": 0.565,
+    "raw": 0.6,
+    "keywords": 0.015
+   },
+   "kn": {
+    "centred": 0.61,
+    "raw": 0.62,
+    "keywords": 0.0
+   },
+   "ml": {
+    "centred": 0.645,
+    "raw": 0.65,
+    "keywords": 0.005
+   },
+   "ur": {
+    "centred": 0.59,
+    "raw": 0.63,
+    "keywords": 0.01
+   }
+  },
+  "chance": 0.017,
+  "mean": {
+   "centred": 0.619,
+   "raw": 0.635,
+   "keywords": 0.006
+  }
+ },
+ "note": "Levels tuned on the written turns; MASSIVE was not used for tuning. Dhyan routes topics on the raw vectors."
+}

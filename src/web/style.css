@@ -440,3 +440,54 @@ mark.fig.ok { color: inherit; border-color: var(--ink); }
   .top, .tools, .bottom, .chips, .dock, .sphere { display: none; }
   .card { box-shadow: none; }
 }
+
+/* ---------------------------------------------------------------- Dhyan: the call */
+.brand-sub { font-size: 0.78rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0; align-self: flex-end; margin-bottom: 4px; }
+.hero-call { display: grid; padding-block: clamp(36px, 6vw, 72px); }
+.call { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.call-main { display: grid; grid-template-rows: 1fr auto auto; gap: 10px; background: var(--well); border-radius: var(--r-inner); padding: 12px; min-height: 520px; }
+.chat { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 460px; padding: 6px; }
+.chat .empty { margin: auto; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px; display: grid; gap: 6px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.bubble.caller { align-self: flex-start; border-bottom-left-radius: 6px; }
+.bubble.agent { align-self: flex-end; background: var(--ink); color: var(--card); border-bottom-right-radius: 6px; }
+.bubble.agent .quiet { color: #b9b9bf; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tags i { font-style: normal; font-size: 0.76rem; font-weight: 600; padding: 2px 9px; border-radius: var(--pill); background: var(--accent-wash); color: var(--accent-ink); }
+.composer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--card); border-radius: 24px; padding: 6px; }
+.composer textarea { border: 0; resize: none; padding: 10px; min-height: 44px; background: none; outline: none; }
+.composer .round { width: 46px; height: 46px; }
+.call-side { display: grid; gap: 14px; align-content: start; }
+.call-side h4 { margin: 6px 0 0; font-size: 0.82rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.strain { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 12px; align-items: center; }
+.strain b { font-size: 1.6rem; letter-spacing: -0.04em; }
+.strain-track { height: 10px; border-radius: 5px; background: var(--well); overflow: hidden; }
+.strain-track span { display: block; height: 100%; border-radius: 5px; background: var(--ink); transition: width 400ms ease; }
+.route-card { border-radius: var(--r-inner); padding: 18px 20px; background: var(--well); display: grid; gap: 8px; }
+.route-card.idle { min-height: 120px; place-items: center; }
+.route-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.route-badge { font-size: 0.8rem; font-weight: 650; padding: 4px 11px; border-radius: var(--pill); background: var(--card); }
+.a-adapt .route-badge { background: var(--marker); }
+.a-hand_over .route-badge, .a-priority_hand_over .route-badge { background: var(--accent); color: #fff; }
+.a-priority_hand_over.route-card, .a-hand_over.route-card { background: var(--accent-wash); }
+.route-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2); }
+.meters { display: grid; gap: 6px; }
+.meter { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 0.88rem; color: var(--ink-3); }
+.meter.on { color: var(--ink); font-weight: 600; }
+.meter-track { position: relative; height: 8px; border-radius: 4px; background: var(--well); }
+.meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--line-2); transition: width 400ms ease; }
+.meter.on .meter-fill { background: var(--accent); }
+.meter-level { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: 0.35; }
+.verdict-box { margin-top: 16px; border-radius: var(--r-inner); padding: 18px 20px; display: grid; gap: 8px; }
+.verdict-box.safe { background: var(--well); }
+.verdict-box.unsafe { background: var(--accent-wash); }
+.verdict-box ul { margin: 0; padding-left: 20px; }
+.desk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.desk-card { border-radius: var(--r-inner); padding: 18px; background: var(--well); display: grid; gap: 10px; align-content: start; transition: background var(--step); }
+.desk-card.a-hand_over, .desk-card.a-priority_hand_over { background: var(--accent-wash); }
+.desk-line { color: var(--ink-2); min-height: 3em; }
+@media (max-width: 900px) {
+  .call, .desk { grid-template-columns: 1fr; }
+  .call-main { min-height: 420px; }
+}
+.chip svg { width: 14px; height: 14px; flex: none; }
