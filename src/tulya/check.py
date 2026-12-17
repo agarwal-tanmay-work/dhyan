@@ -127,7 +127,7 @@ def _settle(points: list[Point], status: list[str], repeat: dict[int, int], loos
     twins: dict[int, list[int]] = {i: [j] for i, j in repeat.items()}
     for i, j in repeat.items():
         twins.setdefault(j, []).append(i)
-    for i, (point, state) in enumerate(zip(points, status)):
+    for i, (point, state) in enumerate(zip(points, status, strict=True)):
         if point.heading:
             final.append("label")
         elif state != "missing":
@@ -178,8 +178,8 @@ def compare(source: Version, target: Version, cfg: Settings = Settings()) -> dic
         (" ".join(source.points[i].text for i in m.all_source), " ".join(target.points[j].text for j in m.all_target))
         for m in found.matches
     ]
-    alone = [p.text for p, state in zip(target.points, found.target_status) if state == "missing"]
-    for match, texts, spare in zip(found.matches, passages, figures.spare_figures(passages, alone)):
+    alone = [p.text for p, state in zip(target.points, found.target_status, strict=True) if state == "missing"]
+    for match, texts, spare in zip(found.matches, passages, figures.spare_figures(passages, alone), strict=True):
         if match.score < cfg.sure:
             continue                                   # not surely the same passage: nothing to compare
         place = {"s": match.all_source, "t": match.all_target}

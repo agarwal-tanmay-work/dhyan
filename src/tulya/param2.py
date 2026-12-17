@@ -150,7 +150,7 @@ class Cache:
     def preload(self, path: Path) -> None:
         """Vectors from a file come first. The evaluation ships those of its test sentences."""
         with np.load(path) as stored:
-            self._memory.update({bytes(k): v for k, v in zip(stored["keys"], stored["vectors"])})
+            self._memory.update({bytes(k): v for k, v in zip(stored["keys"], stored["vectors"], strict=True)})
 
     def put_many(self, items: dict[bytes, np.ndarray]) -> None:
         if self._db is None:
@@ -244,7 +244,7 @@ def embed(texts: Sequence[str], why: str, api_key: str | None = None, usage: Usa
     keys = [text_key(t) for t in texts]
     have = cache.get_many(keys)
     usage.known += len(set(keys) & set(have))
-    todo = list({k: t for k, t in zip(keys, texts) if k not in have}.items())
+    todo = list({k: t for k, t in zip(keys, texts, strict=True) if k not in have}.items())
     parts = [todo[i : i + BATCH] for i in range(0, len(todo), BATCH)]
 
     def fetch(part: list[tuple[bytes, str]]) -> dict[bytes, np.ndarray]:

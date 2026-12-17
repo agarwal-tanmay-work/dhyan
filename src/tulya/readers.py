@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import itertools
 import re
 import unicodedata
 import zipfile
@@ -71,7 +72,7 @@ def _paragraphs(rows: list[tuple[str, float, float]]) -> list[str]:
     A table row stands alone.
     """
     full = max((width for _, width, _ in rows), default=0)
-    steps = sorted(abs(y - below) for (*_, y), (*_, below) in zip(rows, rows[1:]))
+    steps = sorted(abs(y - below) for (*_, y), (*_, below) in itertools.pairwise(rows))
     usual = steps[len(steps) // 4] if steps else 0
     found: list[str] = []
     for i, (text, _, y) in enumerate(rows):

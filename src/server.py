@@ -24,10 +24,10 @@ from pydantic import BaseModel, Field
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from tulya import memory, param2, pib, report, segment
-from tulya.check import Version
-from tulya.languages import LANGUAGES, detect
-from tulya.readers import Unreadable, read_file
+from tulya import memory, param2, pib, report, segment  # noqa: E402
+from tulya.check import Version  # noqa: E402
+from tulya.languages import LANGUAGES, detect  # noqa: E402
+from tulya.readers import Unreadable, read_file  # noqa: E402
 
 MAX_VERSIONS = 22
 MAX_POINTS = 1200                # sentences in one check, all versions together

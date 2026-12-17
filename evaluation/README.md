@@ -9,7 +9,7 @@ python evaluation/seeded_gaps.py       # test 1, about a minute (first downloads
 python evaluation/score_review.py      # test 2
 python evaluation/figure_slips.py      # test 3
 python evaluation/model_findings.py    # what we found out about Param 2
-pytest evaluation                      # 39 checks of the code itself
+pytest evaluation                      # 54 checks of the code itself
 ```
 
 | | What we did | What Tulya did |

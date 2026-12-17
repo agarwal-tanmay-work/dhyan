@@ -12,15 +12,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient  # noqa: E402
 
-import server
-from tulya import param2
-from tulya.figures import compare_figures, figures, missing_from
-from tulya.languages import LANGUAGES, detect
-from tulya.pib import release_id
-from tulya.readers import Unreadable, read_file
-from tulya.segment import Point, points_from_text, split_sentences, text_of
+import server  # noqa: E402
+from tulya import param2  # noqa: E402
+from tulya.figures import compare_figures, figures, missing_from  # noqa: E402
+from tulya.languages import LANGUAGES, detect  # noqa: E402
+from tulya.pib import release_id  # noqa: E402
+from tulya.readers import Unreadable, read_file  # noqa: E402
+from tulya.segment import Point, points_from_text, split_sentences, text_of  # noqa: E402
 
 NOTICES = sorted((ROOT / "src" / "data" / "notices").glob("*.json"))
 

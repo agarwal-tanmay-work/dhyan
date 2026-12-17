@@ -45,10 +45,10 @@ def points_of(release: pib.Release) -> list[segment.Point] | None:
 def ship_vectors(versions: list[Version]) -> None:
     """Store the vector of every sentence, so the shipped notices can be edited and checked
     again without a key or a network. One byte per number."""
-    rows = {point.text: vector for v in versions for point, vector in zip(v.points, v.vectors)}
+    rows = {point.text: vector for v in versions for point, vector in zip(v.points, v.vectors, strict=True)}
     sample = json.loads((ROOT / "src" / "web" / "sample22.json").read_text(encoding="utf-8"))
     lines = [line for v in [sample["original"], *sample["versions"]] for line in v["text"].split("\n")]
-    rows |= dict(zip(lines, param2.embed(lines, "build: 22-language example")))
+    rows |= dict(zip(lines, param2.embed(lines, "build: 22-language example"), strict=True))
     texts = list(rows)
     np.savez_compressed(
         param2.SHIPPED,

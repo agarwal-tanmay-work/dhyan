@@ -8,7 +8,7 @@ India publishes one public notice in many languages. Tulya compares the versions
 
 Each bar is one point of the notice. A red mark is a point that this version does not have.
 
-**[Demo video, 84 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)**
+**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 84 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)**
 
 ## What it found in real notices
 
@@ -17,6 +17,7 @@ We gave Tulya 29 Cabinet decisions of 2026 and 401 official translations of them
 * **A pension notice without the pension.** The Tamil notice about the Atal Pension Yojana never says that the pension is ₹1,000 to ₹5,000 a month. All 13 other versions do.
 * **Some languages get half the story.** Eleven of the 15 versions carry practically every point. Bengali carries 64 of every 100, and Tamil 46.
 * **19 wrong figures.** A scheme of ₹23,731 crore became ₹23.731 crore in a Bengali headline. 3.41 lakh flights became 341 lakh in Hindi. Each time, nine or more other versions agree with the English, and one does not.
+* **A release it had never seen.** On 17 December we gave Tulya the PIB link of Sagarmala 2.0, a Cabinet decision from December that is not among the 29. It fetched all 15 versions and read their 347 sentences in 15 seconds, for 13,428 tokens. The Tamil version leaves out 10 of its 20 points, among them the Centre's share of up to 50% of a project's cost, 160 MTPA of new port capacity and the 35,000 to 50,000 fishermen who gain. The Odia version leaves out one, the part on road and rail links to the ports. We checked both against the texts: the Tamil version has none of those figures, and the Odia one goes from modernising ports straight to how projects are chosen.
 
 A shorter version can be a deliberate choice by the desk that wrote it. Tulya shows what the choice costs the reader.
 
@@ -30,7 +31,9 @@ A search box cannot help here. It finds what is there. Tulya finds what is not.
 
 ## Try it in two minutes, without a key
 
-You need Python 3.12 or newer.
+**Online:** [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app) runs the same code. It checks new text with the event key while the key's credits last. The notices and the examples never need it.
+
+**On your computer:** you need Python 3.12 or newer.
 
 ```bash
 python3 -m venv .venv
@@ -74,7 +77,7 @@ It lists the missing points and, with `--strict`, ends with an error code if the
 
 ## What it does
 
-* Compares an original with up to 22 translations at once. Paste text, upload .txt, .docx or .pdf, or give a PIB link and Tulya collects every language version itself.
+* Compares an original with up to 22 translations at once. Paste text, upload a .txt, .docx, .odt or .pdf file or a saved web page, or give a PIB link and Tulya collects every language version itself.
 * Marks every point as *said*, *left out*, or *said loosely, please check*. It also shows points that only the translation has.
 * Compares the figures. It reads digits in every Indian script, and words like *lakh*, *crore* and *ढाई*.
 * Shows how earlier official notices in that language put something close to the missing point. These are sentences that people wrote. Tulya never writes a translation.
@@ -118,9 +121,11 @@ These are all the places that can reach it:
 | [`src/build_notices.py`](src/build_notices.py) | We ran it once to prepare the 29 notices | Every sentence of their 430 versions. The vectors are in `src/data/vectors.npz` |
 | [`evaluation/in22_documents.py`](evaluation/in22_documents.py) | We ran it once to prepare the tests | The test sentences. The vectors are in `evaluation/vectors.npz` |
 
-The front page, the notices, the figures, the results page, the examples, uploads, PIB links and the TMX file make **no** model call. After every check the page says how many requests it made.
+The front page, the notices, the figures, the results page, the examples, uploads, PIB links and the TMX file make **no** model call. After every check the page says how many requests it made. Up to three requests go out at once, so a long release in 15 languages takes seconds.
 
-For everything in this repository we sent 213 requests, 19,777 sentences and 990,984 tokens: 402,307 tokens for the notices, 576,758 for the tests and 11,919 for experiments. A few trial calls before we kept a log are not counted.
+**The live site** runs the same code. The event key is a secret of the server: it is in neither the repository nor the page. So that the credits last for everyone, new text read with that key is limited to 150,000 tokens a day for one visitor and 400,000 a day for all of them, on each server. Sentences seen before cost nothing. A visitor can also give their own key, which is used for that one check and not stored.
+
+With the first event key we sent 213 requests, 19,777 sentences and 990,984 tokens for everything in this repository: 402,307 tokens for the notices, 576,758 for the tests and 11,919 for experiments. A few trial calls before we kept a log are not counted. The second key, from 17 December, serves the live site. Before submitting we used about 14,000 of its tokens to test the finished app.
 
 ## Does it work?
 
@@ -136,7 +141,7 @@ We removed 9,210 sentences from professional translations in all 22 languages an
 * **On real notices:** 12 official translations were read in full. 89 of Tulya's 94 alarms were right, and it found 89 of 93 gaps. An AI assistant did the reading, not native speakers.
 * **On figures:** Tulya noticed 89.1% of 7,083 figures that we falsified. In the 401 official translations it raised 20 alerts, and all 20 were real mistakes.
 
-You can repeat every test without a key. The details, the sample outputs and the weak spots are in [`evaluation/README.md`](evaluation/README.md).
+You can repeat every test without a key. The 54 automatic checks take seconds: `pytest evaluation/test_tulya.py`. The details, the sample outputs and the weak spots are in [`evaluation/README.md`](evaluation/README.md).
 
 ## What we found out about Param 2
 
@@ -157,6 +162,7 @@ In 21 of them Tulya finds at least 96% of the gaps, and at least 94% of its alar
 * **It does not judge how well a point is translated.** In one Tamil notice, a price rise for safflower became a price for saffron. Tulya says that point is there. "Is eligible" and "is not eligible" also look alike to an embedding model.
 * **It does not read scans.** A photographed page has to go through OCR first. PDFs in Indian scripts can come out with a few wrong letters, so Word files or pasted text are safer.
 * **It does not say why a point is missing.** That is for a person to ask.
+* **The live site checks new text only while the event key has credits.** After that, the notices and the examples still work, and anyone can use their own key or their own server.
 
 ## What comes next
 
@@ -196,7 +202,7 @@ evaluation/            tests, baselines, results
 extra/                 slides, demo video, screenshots, example files
 ```
 
-To put it online, `vercel deploy` works as it is.
+To put it online, `vercel deploy` works as it is. Add `BHARATGEN_API_KEY` as a secret environment variable so that it can check new text.
 
 ## Credits
 
