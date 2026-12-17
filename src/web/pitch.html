@@ -64,6 +64,26 @@
   .bar.kw i::after { background:var(--pale); }
   .slide.on .bar i::after { width:var(--w); }
   .bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:5vw; align-items:center; }
+  .split > div { display:grid; gap:3vh; }
+  .flow { display:grid; gap:0; }
+  .step { display:grid; grid-template-columns:52px 1fr; gap:16px; align-items:center; padding:12px 18px; border-radius:20px; background:var(--well); opacity:0; transform:translateX(30px); }
+  .dark .step { background:#1a1a1e; }
+  .step i { width:52px; height:52px; border-radius:16px; background:#fff; display:grid; place-items:center; font-style:normal; font-weight:700; color:var(--accent); font-size:1.1rem; }
+  .dark .step i { background:#26262b; }
+  .step b { display:block; font-size:1.12rem; } .step em { font-style:normal; color:var(--ink3); font-size:.95rem; }
+  .dark .step em { color:#9a9aa2; }
+  .step.hot { background:var(--wash); } .dark .step.hot { background:var(--accent); color:#fff; } .dark .step.hot em { color:#ffe1d8; } .dark .step.hot i { background:#fff; }
+  .wire { height:16px; width:2px; margin-left:43px; background:#d6d6d9; position:relative; overflow:hidden; opacity:0; }
+  .dark .wire { background:#333339; }
+  .wire::after { content:""; position:absolute; left:-2px; width:6px; height:10px; border-radius:3px; background:var(--accent); top:-10px; animation:pulse 1.6s linear infinite; animation-delay:var(--d,0s); }
+  @keyframes pulse { to { top:20px; } }
+  .slide.on .step, .slide.on .wire { animation:pop .55s var(--ease) forwards; animation-delay:calc(var(--k) * 160ms + .3s); }
+  .slide.on .wire { animation-name:pop; }
+  .slide.on .wire::after { animation:pulse 1.6s linear infinite; animation-delay:var(--d,0s); }
+  .bot .bubble { font-size:1.05rem; }
+  .bot .bubble.agent { background:#2b2b30; }
+  .bot .bubble.agent.same { outline:2px dashed var(--accent); outline-offset:3px; }
   /* orb */
   canvas.orb { position:absolute; right:-6vw; top:50%; width:min(52vw,680px); height:min(52vw,680px); transform:translateY(-50%); opacity:.9; }
   .nav { position:fixed; left:50%; bottom:3.4vh; transform:translateX(-50%); display:flex; gap:8px; align-items:center; background:rgb(255 255 255/.86); backdrop-filter:blur(12px); padding:8px 10px; border-radius:99px; box-shadow:0 10px 30px -14px rgb(0 0 0/.3); z-index:5; }
@@ -71,7 +91,7 @@
   .nav .count { min-width:64px; text-align:center; font-variant-numeric:tabular-nums; color:var(--ink2); font-size:.95rem; }
   .progress { position:fixed; left:0; top:0; height:3px; background:var(--accent); transition:width .6s var(--ease); z-index:6; }
   code { background:var(--well); padding:2px 8px; border-radius:8px; font-size:.95em; }
-  @media (max-width:800px){ .grid3,.call,.routes{grid-template-columns:1fr} canvas.orb{opacity:.25} .slide{padding:5vh 6vw; overflow-y:auto; align-content:start} }
+  @media (max-width:800px){ .grid3,.call,.routes,.split{grid-template-columns:1fr} canvas.orb{opacity:.25} .slide{padding:5vh 6vw; overflow-y:auto; align-content:start} }
   @media (prefers-reduced-motion:reduce){ *{animation-duration:.01s!important; transition-duration:.01s!important} }
 </style>
 </head>
@@ -87,9 +107,19 @@
 </section>
 
 <section class="slide">
-  <span class="eyebrow in">The problem</span>
-  <h2 class="in">India's calls are moving to AI agents. They do not listen.</h2>
-  <p class="in">Callers speak Hindi, Tamil, Bengali or Hinglish. They get angry, sad, scared or confused, or ask for a person. A bot that cannot hear this keeps reading its script, goes round in circles, and can miss someone in crisis. And when it answers through machine translation, a dropped condition or a wrong figure misinforms the caller.</p>
+  <div class="split">
+    <div>
+      <span class="eyebrow in">The problem</span>
+      <h2 class="in">India's calls are moving to AI agents. They do not listen.</h2>
+      <p class="in">Callers speak Hindi, Tamil, Bengali or Hinglish. They get angry, sad, scared or confused, or ask for a person. A bot that cannot hear this keeps reading its script, goes round in circles, and can miss someone in crisis. When it answers through machine translation, a dropped condition or a wrong figure misinforms the caller.</p>
+    </div>
+    <div class="bubbles bot in">
+      <div class="bubble">என் அம்மா இறந்துவிட்டார், காப்பீட்டுப் பணம் இன்னும் வரவில்லை.</div>
+      <div class="bubble agent">உங்கள் பாலிசி எண்ணைச் சொல்லுங்கள்.</div>
+      <div class="bubble">மூன்று மாதமாக அலைகிறேன், யாரும் கேட்கவில்லை!</div>
+      <div class="bubble agent same">உங்கள் பாலிசி எண்ணைச் சொல்லுங்கள்.<small>The same script again. Nobody heard the loss or the anger.</small></div>
+    </div>
+  </div>
 </section>
 
 <section class="slide">
@@ -141,9 +171,24 @@
 </section>
 
 <section class="slide">
-  <span class="eyebrow in">How, with no language model</span>
-  <h2 class="in">Example phrases, not training. Param 2 does the rest.</h2>
-  <p class="in">Each feeling is a few example phrases, mostly in English. Param 2 Embedding places a Tamil or Odia sentence near the English one that means the same, so the same phrases work across Indian languages. Each turn is one vector; the language's usual direction is taken away; scores, strain and routes are arithmetic. Nothing is generated: every step the agent sees was written in advance.</p>
+  <div class="split">
+    <div>
+      <span class="eyebrow in">How, with no language model</span>
+      <h2 class="in">Example phrases, not training. Param 2 does the rest.</h2>
+      <p class="in">Each feeling is a few example phrases, mostly in English. Param 2 Embedding places a Tamil or Odia sentence near the English one that means the same, so the same phrases work across Indian languages. Nothing is generated: every step the agent sees was written in advance.</p>
+    </div>
+    <div class="flow">
+      <div class="step" style="--k:0"><i>01</i><div><b>A caller's turn, any language</b><em>Text from the platform's own speech-to-text</em></div></div>
+      <div class="wire" style="--k:0.5"></div>
+      <div class="step hot" style="--k:1"><i>P2</i><div><b>One Param 2 vector</b><em>2,048 numbers; the only model call</em></div></div>
+      <div class="wire" style="--k:1.5;--d:.4s"></div>
+      <div class="step" style="--k:2"><i>−</i><div><b>Minus the language's usual direction</b><em>So the feeling stands out, not the script</em></div></div>
+      <div class="wire" style="--k:2.5;--d:.8s"></div>
+      <div class="step" style="--k:3"><i>≈</i><div><b>Nearest example phrases</b><em>Nine signals, each against ordinary turns</em></div></div>
+      <div class="wire" style="--k:3.5;--d:1.2s"></div>
+      <div class="step" style="--k:4"><i>→</i><div><b>Strain and one of 13 routes</b><em>Arithmetic and fixed text</em></div></div>
+    </div>
+  </div>
 </section>
 
 <section class="slide">
@@ -172,10 +217,23 @@
 </section>
 
 <section class="slide dark">
-  <span class="eyebrow in">For BharatGen</span>
-  <h2 class="in" style="color:#fff">The ears of every Indian-language agent.</h2>
-  <p class="in">Dhyan sits after any speech-to-text step, such as BharatGen's own speech models, and before any agent. It shows Param 2 doing what search boxes cannot: hearing how people feel, in their own language, and keeping agents honest when they translate.</p>
-  <p class="in" style="color:#fff;font-weight:600">tulya-gamma.vercel.app · github.com/agarwal-tanmay-work/tulya</p>
+  <div class="split">
+    <div>
+      <span class="eyebrow in">For BharatGen</span>
+      <h2 class="in" style="color:#fff">The ears of every Indian-language agent.</h2>
+      <p class="in">Dhyan sits after the call platform's speech-to-text and before the agent. It shows Param 2 doing what search boxes cannot: hearing how people feel in their own language, and keeping agents honest when they translate.</p>
+      <p class="in" style="color:#fff;font-weight:600">tulya-gamma.vercel.app<br>github.com/agarwal-tanmay-work/tulya</p>
+    </div>
+    <div class="flow">
+      <div class="step" style="--k:0"><i>01</i><div><b>Caller speaks</b><em>Any of 22 languages, or a mix</em></div></div>
+      <div class="wire" style="--k:0.5"></div>
+      <div class="step" style="--k:1"><i>02</i><div><b>The platform's speech-to-text</b><em>Outside Dhyan, as call centres run today</em></div></div>
+      <div class="wire" style="--k:1.5;--d:.4s"></div>
+      <div class="step hot" style="--k:2"><i>03</i><div><b>Dhyan, on Param 2</b><em>Feelings, strain, route, reply check</em></div></div>
+      <div class="wire" style="--k:2.5;--d:.8s"></div>
+      <div class="step" style="--k:3"><i>04</i><div><b>The agent, or a person</b><em>Through the API, MCP or the supervisor's desk</em></div></div>
+    </div>
+  </div>
 </section>
 
 </main>
