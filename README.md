@@ -6,7 +6,7 @@ Indian-language AI models are measured on tests translated from English: MMLU, A
 
 ![Tulya's front page: a sphere of dots, one per question, with the broken ones in red](extra/screenshots/1-front-page.png)
 
-**[Try it online](https://tulya-gamma.vercel.app)** · **[All test results](evaluation/README.md)** · **[Example items to audit](extra/example/benchmark-items.jsonl)**
+**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 47 seconds](extra/tulya-demo.mp4)** · **[Slides](extra/tulya-slides.pdf)** · **[All test results](evaluation/README.md)** · **[Example items to audit](extra/example/benchmark-items.jsonl)**
 
 ---
 
@@ -265,7 +265,7 @@ Tulya began as a check of public notices: India publishes one notice in many lan
 * 19 wrong figures, such as ₹23,731 crore printed as ₹23.731 crore in a Bengali headline.
 * On 9,210 sentences removed from professional translations in all 22 languages, it finds 98.0% and 97.2% of its alarms are right. Keyword search manages 75.7% and 41.2%.
 
-How that part works and how it was tested is in [`evaluation/README.md`](evaluation/README.md). The slides and the demo video in [`extra/`](extra/) describe that part.
+How that part works and how it was tested is in [`evaluation/README.md`](evaluation/README.md). It has its own [slides](extra/notices-slides.pdf) and [demo video](extra/notices-demo.mp4).
 
 <a name="folders"></a>
 ## What is in the folders
@@ -286,7 +286,8 @@ evaluation/
   bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
   test_tulya.py          64 checks
   results/               every number in this README
-extra/                   screenshots, example files, slides and video of the notices part
+extra/                   slides and demo video (tulya-*), the same for the notices part (notices-*),
+                         screenshots, example files
 ```
 
 To put it online, `vercel deploy` works as it is. Add `BHARATGEN_API_KEY` as a secret environment variable so that it can check new text.
