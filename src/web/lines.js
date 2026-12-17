@@ -23,14 +23,16 @@ function saidIn(version, i) {
 }
 
 /**
- * report: {language, points, versions}. options: {current, link(code), only: [codes]}
+ * report: {language, points, versions}. options: {current, link(code), only: [codes], lead}
+ * With lead, the current language comes first, straight under the original.
  */
-export function lines(report, { current = null, link = null, only = null } = {}) {
+export function lines(report, { current = null, link = null, only = null, lead = false } = {}) {
   const codes = (only || Object.keys(report.versions)).slice();
   const counted = report.versions[codes[0]].counted;
   const width = (i) => Math.sqrt(Math.max(letters(report.points[i].text), 12)).toFixed(2);
   const gaps = Object.fromEntries(codes.map((c) => [c, leftOut(report.versions[c]).length]));
-  codes.sort((a, b) => gaps[a] - gaps[b] || spoken(a).localeCompare(spoken(b)));
+  const first = (code) => (lead && code === current ? 0 : 1);
+  codes.sort((a, b) => first(a) - first(b) || gaps[a] - gaps[b] || spoken(a).localeCompare(spoken(b)));
 
   const source = h("div", { class: "line line--source" },
     h("span", { class: "line-name" }, native(report.language)),

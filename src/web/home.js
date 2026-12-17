@@ -34,7 +34,7 @@ function specimen(notice) {
       h("h2", { style: "font-size:1.22rem;letter-spacing:-.01em" }, t("home.specimen")),
       key({ figures: false })),
     h("div", { class: "specimen-body" },
-      lines(notice, { current: SPECIMEN.code, link: (code) => `#/notice/${notice.id}/${code}` }),
+      lines(notice, { current: SPECIMEN.code, link: (code) => `#/notice/${notice.id}/${code}`, lead: true }),
       h("div", { class: "note" },
         h("span", { class: "tag" }, foot(), t("gap.in", { language: spoken(SPECIMEN.code) })),
         h("q", { lang: own ? language() : "en" }, (own || notice.points[SPECIMEN.point].text).replace(/^[^:]{0,40}:\s*/, "")),

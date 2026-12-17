@@ -105,6 +105,10 @@ export function check() {
     }
   }
 
+  const tries = [...EXAMPLES.map(([id]) => id), "all22"].map((id) =>
+    h("button", { type: "button", class: "chip try", "aria-pressed": "false", "data-id": id, onclick: () => { press(id); example(id); } }, t(`example.${id}`)));
+  const press = (id) => tries.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.id === id)));
+
   const linkBox = h("input", { id: "pib", type: "url", inputmode: "url", placeholder: "https://pib.gov.in/PressReleasePage.aspx?PRID=…" });
   const fetchLink = h("button", {
     type: "button", class: "btn plain", onclick: async () => {
@@ -112,15 +116,19 @@ export function check() {
       fetchLink.classList.add("busy");
       fetchLink.disabled = true;
       problem.replaceChildren();
+      status.textContent = t("check.getting");
       const [ok, body] = await post("api/pib", { link: linkBox.value });
       fetchLink.classList.remove("busy");
       fetchLink.disabled = false;
+      status.textContent = "";
       if (!ok) return warn(h("p", {}, typeof body.detail === "string" ? body.detail : t("check.failed")));
+      press("");
       Object.assign(desk, { original: body.original, versions: body.versions, known: false, name: "pib", title: body.title });
       draw();
     },
   }, t("check.fetch"));
 
+  const status = h("p", { class: "quiet small status", role: "status" });
   const run = h("button", {
     type: "button", class: "btn", onclick: async () => {
       const versions = desk.versions.filter((v) => v.text.trim());
@@ -128,9 +136,11 @@ export function check() {
       run.classList.add("busy");
       run.disabled = true;
       problem.replaceChildren();
+      status.textContent = t("check.busy");
       const [ok, body] = await post("api/check", { original: desk.original, versions, key: ownKey });
       run.classList.remove("busy");
       run.disabled = false;
+      status.textContent = "";
       if (ok) return show(body);
       result.replaceChildren();
       if (body.code) return needModel(body);
@@ -178,17 +188,17 @@ export function check() {
       h("div", { class: "page-head" }, h("h1", {}, t("check.title")), h("p", { class: "lead" }, t("check.lead"))),
       h("div", { class: "desk-form" },
         h("div", { class: "start" },
-          h("label", { class: "field" }, h("span", {}, t("check.example")),
-            h("select", { onchange: (e) => example(e.target.value) },
-              h("option", { value: "" }, t("example.none")),
-              EXAMPLES.map(([id]) => h("option", { value: id }, t(`example.${id}`))),
-              h("option", { value: "all22" }, t("example.all22")))),
+          h("div", { class: "field wide", role: "group", "aria-labelledby": "try" },
+            h("div", { class: "field-head" }, h("span", { id: "try" }, t("check.example")),
+              h("button", { type: "button", class: "textbtn", onclick: () => { press(""); example(""); } }, t("check.clear"))),
+            h("div", { class: "chips" }, tries)),
           h("div", { class: "field grow" }, h("label", { for: "pib" }, t("check.link")), linkBox),
           fetchLink),
         hint,
         sheets,
         h("div", { class: "run" }, run,
-          h("button", { type: "button", class: "btn plain", onclick: () => { desk.versions.push({ language: "", text: "" }); draw(); } }, t("check.add"))),
+          h("button", { type: "button", class: "btn plain", onclick: () => { desk.versions.push({ language: "", text: "" }); draw(); } }, t("check.add")),
+          status),
         problem)),
     result,
   ];

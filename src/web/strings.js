@@ -65,7 +65,8 @@ const EN = {
 
   "check.title": "Check a translation before you publish it",
   "check.lead": "Paste the original and a translation, in any of the 22 scheduled languages or English.",
-  "check.example": "Start from an example", "example.none": "Nothing, I have my own text",
+  "check.clear": "Clear the texts", "check.busy": "Checking. Param 2 reads only the sentences Tulya has not seen before.", "check.getting": "Asking PIB for every language version.",
+  "check.example": "Start from an example",
   "example.pension": "Atal Pension Yojana: English and Tamil", "example.epfo": "EPFO wage ceiling: English, Bengali and Tamil",
   "example.msp": "Crop support prices: English and Assamese", "example.all22": "One passage in all 22 languages",
   "check.link": "Or give a PIB press release link", "check.fetch": "Get all versions",
