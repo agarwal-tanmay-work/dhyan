@@ -8,7 +8,7 @@ The only AI model inside is BharatGen's **Param 2 Embedding**. There is no langu
 
 ![Dhyan's live call: the caller's turns, the strain, the route and its steps](extra/screenshots/11-live-call.png)
 
-**[Try it online](https://tulya-gamma.vercel.app)** · **[Supervisor's desk](https://tulya-gamma.vercel.app/#/desk)** · **[Every route](https://tulya-gamma.vercel.app/#/routes)** · **[All test results](evaluation/README.md)**
+**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 41 seconds](extra/dhyan-demo.mp4)** · **[Slides](extra/dhyan-slides.pdf)** · **[Supervisor's desk](https://tulya-gamma.vercel.app/#/desk)** · **[Every route](https://tulya-gamma.vercel.app/#/routes)** · **[All test results](evaluation/README.md)**
 
 ---
 
@@ -380,7 +380,7 @@ evaluation/
   bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
   test_tulya.py          83 checks
   results/               every number in this README
-extra/                   slides and demo video (tulya-*), the same for the notices part (notices-*),
+extra/                   slides and demo videos: dhyan-*, audit-* (benchmarks), notices-*,
                          screenshots, example files
 ```
 
