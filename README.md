@@ -8,7 +8,13 @@ The only AI model inside is BharatGen's **Param 2 Embedding**. There is no langu
 
 ![Dhyan's live call: the caller's turns, the strain, the route and its steps](extra/screenshots/11-live-call.png)
 
-**[Try it online](https://tulya-gamma.vercel.app)** · **[Demo video, 41 seconds](extra/dhyan-demo.mp4)** · **[Slides](extra/dhyan-slides.pdf)** · **[Supervisor's desk](https://tulya-gamma.vercel.app/#/desk)** · **[Every route](https://tulya-gamma.vercel.app/#/routes)** · **[All test results](evaluation/README.md)**
+| | |
+|---|---|
+| **Live product** | [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app) · [Supervisor's desk](https://tulya-gamma.vercel.app/#/desk) · [Every route](https://tulya-gamma.vercel.app/#/routes) |
+| **Pitch deck** | [Animated, in the browser](https://tulya-gamma.vercel.app/pitch.html) (arrow keys) · [PDF](extra/dhyan-slides.pdf) · [PowerPoint](extra/dhyan-slides.pptx) |
+| **Demo video** | [58 seconds, made with Remotion](extra/dhyan-demo.mp4) ([source](extra/video/)) · [41-second walkthrough of the real app](extra/dhyan-app-walkthrough.mp4) |
+| **Evaluation** | [How well it listens](#how-well-it-listens) · [All test results](evaluation/README.md) |
+| **For agents** | [HTTP API](#plug-it-into-an-agent) · [MCP server](src/dhyan/mcp.py) |
 
 ---
 
@@ -18,10 +24,12 @@ The only AI model inside is BharatGen's **Param 2 Embedding**. There is no langu
 2. [Every route](#every-route)
 3. [How it listens](#how-it-listens)
 4. [Plug it into an agent](#plug-it-into-an-agent)
-5. [How well it listens](#how-well-it-listens)
-6. [Tulya: auditing translated benchmarks](#what-tulya-found)
-7. [Every call to a model](#every-call-to-a-model)
-8. [The same engine on public notices](#the-same-engine-on-public-notices)
+5. [How well it listens](#how-well-it-listens), [the limits and what we do about them](#the-limits-and-what-we-do-about-them)
+6. [The rules, and how Dhyan keeps them](#the-rules-and-how-dhyan-keeps-them)
+7. [Tulya: auditing translated benchmarks](#what-tulya-found)
+8. [Every call to a model](#every-call-to-a-model)
+9. [The same engine on public notices](#the-same-engine-on-public-notices)
+10. [Folders, running your own server, credits](#folders)
 
 ## What Dhyan does
 
@@ -109,7 +117,28 @@ Chance is 1.7%. A keyword router cannot cross from English examples to Tamil req
 
 **Before speaking.** The reply check is Tulya's comparison of versions, tested on 9,210 sentences removed from translations in 22 languages: it finds 98.0% of them ([below](#the-same-engine-on-public-notices)).
 
-**What it cannot do yet.** It reads text, not voice: a speech-to-text step (such as BharatGen's own speech models) comes first. Sarcasm and a calm voice saying angry things are hard for any text model. The levels need tuning on real calls of each deployment; the example phrases are meant to be extended. And no native speaker has reviewed the written turns.
+### The limits, and what we do about them
+
+| Limit | Within the rules, what is possible | Status |
+|---|---|---|
+| **Voice.** Dhyan reads text. | A speech-to-text model inside Dhyan would be a second AI model, which the rules forbid. Call platforms already turn speech into text for their own agents. Dhyan takes that transcript as it is, turn by turn, through `POST /api/listen` or the MCP tool. The platform's speech model, BharatGen's own included, runs in the platform; Dhyan stays Param 2 only. | Works today with any transcript |
+| **Levels set on our own turns.** | The levels are numbers at the top of `src/dhyan/listen.py`, and the example phrases are a list in `src/dhyan/signals.py`. A company tunes both on its own consented calls without touching the method. Topics are already per request. | Ready to tune |
+| **No native-speaker review yet.** | The written turns are in `evaluation/dhyan_turns.json`, one line each, ready for a reviewer per language. | Next step |
+| **Mixed feelings in one sentence.** | Feelings within 0.10 of the strongest count together, so "angry and sad" is heard as both. Three of 70 written turns still lose one of the two. | Measured, listed |
+| **Sarcasm, and calm words said angrily.** | Text alone cannot carry tone. Strain over several turns (repeats, loops) catches many of these calls even when single turns read calm. | Partly covered |
+| **Event API access ends.** | The example calls, example phrases and both audits ship with their vectors, so the demo works without the API. New text needs Param 2: any server with the open weights works (see below). | Ready |
+
+## The rules, and how Dhyan keeps them
+
+| Rule (from the problem statement) | How |
+|---|---|
+| Param 2 Embedding is the only AI model; no LLM, other embedding model or re-ranker | One function calls a model: `_call()` in `src/tulya/param2.py`. A test fails if any other model library is imported, or if any other file calls an embeddings endpoint |
+| A hidden model call disqualifies | Every place that can reach `_call()` is listed in [Every call to a model](#every-call-to-a-model). Each call is logged with its reason and token count |
+| "Your product finds and shows the right content. It does not write new text." | Dhyan only measures and chooses. Every step it shows was written in advance in `routes.py`; the reply check compares two texts and writes neither |
+| Work in at least two languages | Tested in 13 languages on written turns, 7 on real MASSIVE requests, 10 for the benchmark audit, 22 for the notices check |
+| API access only for the registered team, never shared | The key lives in `.env` (ignored by git) and as a hidden server secret. It is never in the code or the page |
+| Open-source libraries and public datasets with credit | See [Credits](#credits) |
+| A short evaluation of how well it works | [How well it listens](#how-well-it-listens), [evaluation/README.md](evaluation/README.md), 83 automatic checks |
 
 ---
 
@@ -380,7 +409,8 @@ evaluation/
   bench_vectors.npz      Param 2 vectors of the sample, to repeat it without a key
   test_tulya.py          83 checks
   results/               every number in this README
-extra/                   slides and demo videos: dhyan-*, audit-* (benchmarks), notices-*,
+extra/                   slides and demo videos: dhyan-*, audit-* (benchmarks), notices-*; video/ is the
+                         Remotion source of dhyan-demo.mp4;
                          screenshots, example files
 ```
 
@@ -402,6 +432,8 @@ Then set `PARAM2_BASE_URL=http://localhost:8001/v1` and `PARAM2_MODEL=bharatgena
 * **Model:** [Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) by BharatGen, Apache 2.0.
 * **Benchmarks:** [sarvamai/mmlu-indic](https://huggingface.co/datasets/sarvamai/mmlu-indic) by Sarvam AI; [openai/MMMLU](https://huggingface.co/datasets/openai/MMMLU) by OpenAI, MIT; [cais/mmlu](https://huggingface.co/datasets/cais/mmlu) by Hendrycks and others, MIT. We show their items to point at faults; the faults are in the translations, not in the original questions, and we are grateful these sets are public at all.
 * **Notices:** Press Information Bureau, Government of India, [pib.gov.in](https://pib.gov.in). Tulya is not connected with PIB, Sarvam or OpenAI.
+* **Call-centre topic test:** [MASSIVE](https://huggingface.co/datasets/mteb/MassiveIntentClassification) by Amazon (FitzGerald and others, 2022), CC BY 4.0.
+* **Video:** made with [Remotion](https://www.remotion.dev) (its source is in `extra/video/`); slides with PptxGenJS.
 * **Test sentences:** [IN22-Gen](https://huggingface.co/datasets/mteb/IN22-Gen) by AI4Bharat, CC BY 4.0.
 * **Ideas:** CSLS by Conneau and others (2018); Gale and Church (1993) for aligning sentences.
 * **Type:** Inter by Rasmus Andersson, Anek by Ek Type and Noto by Google, all SIL Open Font License.

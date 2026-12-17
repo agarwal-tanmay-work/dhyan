@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhyan: the pitch</title>
+<meta name="description" content="Dhyan, a listening layer for AI call centres in every Indian language, built on BharatGen's Param 2 Embedding. Use the arrow keys.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --page:#ececec; --card:#fff; --ink:#0b0b0c; --ink2:#4d4d52; --ink3:#6c6c72; --pale:#c9c9cc; --well:#f5f5f5; --accent:#ff4a1c; --wash:#fff1ec; --ease:cubic-bezier(.2,.7,.2,1); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--page); color:var(--ink); font-family:"Inter","Anek Indic","Tulya Scripts","Nirmala UI",system-ui,sans-serif; overflow:hidden; -webkit-font-smoothing:antialiased; }
+  .deck { position:relative; height:100%; }
+  .slide { position:absolute; inset:2.2vh 2.2vw; background:var(--card); border-radius:34px; box-shadow:0 30px 70px -30px rgb(0 0 0/.18); padding:7vh 6vw; display:grid; align-content:center; gap:3vh; opacity:0; transform:translateY(30px) scale(.985); transition:opacity .7s var(--ease), transform .8s var(--ease); pointer-events:none; overflow:hidden; }
+  .slide.dark { background:var(--ink); color:#e9e9ec; }
+  .slide.on { opacity:1; transform:none; pointer-events:auto; }
+  .slide .in { opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease), transform .8s var(--ease); }
+  .slide.on .in { opacity:1; transform:none; }
+  .slide.on .in:nth-child(2){transition-delay:.12s} .slide.on .in:nth-child(3){transition-delay:.24s} .slide.on .in:nth-child(4){transition-delay:.36s} .slide.on .in:nth-child(5){transition-delay:.48s} .slide.on .in:nth-child(6){transition-delay:.6s}
+  h1 { font-size:clamp(3rem,8vw,7.5rem); line-height:.92; letter-spacing:-.055em; margin:0; font-weight:640; }
+  h2 { font-size:clamp(2rem,4.4vw,4rem); line-height:1; letter-spacing:-.045em; margin:0; font-weight:640; max-width:18ch; }
+  p { margin:0; font-size:clamp(1.05rem,1.6vw,1.5rem); line-height:1.45; color:var(--ink2); max-width:56ch; }
+  .dark p { color:#b9b9bf; }
+  .eyebrow { display:inline-flex; gap:10px; align-items:center; padding:8px 16px; border-radius:99px; background:var(--well); color:var(--ink2); font-weight:520; font-size:1rem; justify-self:start; }
+  .dark .eyebrow { background:#1e1e22; color:#d9d9dc; }
+  .eyebrow::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .stack span { display:block; color:var(--pale); transition:color .6s; } .stack span.lit { color:var(--ink); } .dark .stack span { color:#3a3a40; } .dark .stack span.lit { color:#fff; }
+  .dot { color:var(--accent); } .stack span.dot { display:inline; color:var(--accent); }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .tile { background:var(--well); border-radius:24px; padding:26px; display:grid; gap:10px; align-content:start; }
+  .tile b { font-size:clamp(2.4rem,4.4vw,4.2rem); letter-spacing:-.06em; line-height:1; }
+  .tile b.hot { color:var(--accent); }
+  .tile h3 { margin:0; font-size:1.35rem; letter-spacing:-.02em; }
+  .tile p { font-size:1.02rem; }
+  /* the call */
+  .call { display:grid; grid-template-columns:1.2fr 1fr; gap:22px; align-items:start; }
+  .bubbles { display:grid; gap:12px; }
+  .bubble { padding:14px 18px; border-radius:20px; background:var(--well); font-size:1.15rem; max-width:90%; opacity:0; transform:translateX(-20px); }
+  .bubble.agent { justify-self:end; background:var(--ink); color:#fff; transform:translateX(20px); }
+  .bubble small { display:block; margin-top:6px; color:var(--accent); font-weight:640; font-size:.85rem; }
+  .slide.on .bubble { animation:pop .6s var(--ease) forwards; }
+  .slide.on .bubble:nth-child(1){animation-delay:.3s} .slide.on .bubble:nth-child(2){animation-delay:1.1s} .slide.on .bubble:nth-child(3){animation-delay:1.9s} .slide.on .bubble:nth-child(4){animation-delay:2.7s} .slide.on .bubble:nth-child(5){animation-delay:3.5s}
+  @keyframes pop { to { opacity:1; transform:none; } }
+  .route { background:var(--wash); border-radius:24px; padding:24px; display:grid; gap:10px; opacity:0; }
+  .slide.on .route { animation:pop .7s var(--ease) 4.3s forwards; }
+  .badge { justify-self:start; background:var(--accent); color:#fff; font-weight:700; font-size:.85rem; padding:5px 12px; border-radius:99px; }
+  .route ol { margin:0; padding-left:20px; color:var(--ink2); display:grid; gap:4px; font-size:1.02rem; }
+  .meter { display:grid; grid-template-columns:150px 1fr 50px; gap:12px; align-items:center; font-size:1rem; color:var(--ink3); }
+  .meter i { height:10px; border-radius:5px; background:var(--well); position:relative; overflow:hidden; }
+  .meter i::after { content:""; position:absolute; inset:0; width:0; background:var(--accent); border-radius:5px; transition:width 1.2s var(--ease); }
+  .slide.on .meter i::after { width:var(--w); }
+  .meter.on { color:var(--ink); font-weight:640; }
+  /* routes */
+  .routes { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 26px; }
+  .r { display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:baseline; padding:12px 0; border-bottom:1px solid #e3e3e5; opacity:0; transform:translateY(12px); }
+  .slide.on .r { animation:pop .5s var(--ease) forwards; animation-delay:calc(var(--k) * 90ms + .2s); }
+  .r span { font-variant-numeric:tabular-nums; color:var(--ink3); font-weight:600; }
+  .r b { font-size:1.12rem; } .r em { display:block; font-style:normal; color:var(--ink2); font-size:.95rem; }
+  /* bars */
+  .bars { display:grid; gap:10px; }
+  .bar { display:grid; grid-template-columns:120px 1fr 64px; gap:14px; align-items:center; font-size:1.05rem; }
+  .bar i { height:16px; border-radius:8px; background:var(--well); position:relative; overflow:hidden; }
+  .bar i::after { content:""; position:absolute; inset:0; width:0; background:var(--ink); border-radius:8px; transition:width 1.4s var(--ease); }
+  .bar.kw i::after { background:var(--pale); }
+  .slide.on .bar i::after { width:var(--w); }
+  .bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  /* orb */
+  canvas.orb { position:absolute; right:-6vw; top:50%; width:min(52vw,680px); height:min(52vw,680px); transform:translateY(-50%); opacity:.9; }
+  .nav { position:fixed; left:50%; bottom:3.4vh; transform:translateX(-50%); display:flex; gap:8px; align-items:center; background:rgb(255 255 255/.86); backdrop-filter:blur(12px); padding:8px 10px; border-radius:99px; box-shadow:0 10px 30px -14px rgb(0 0 0/.3); z-index:5; }
+  .nav button { width:40px; height:40px; border-radius:50%; border:1px solid #d2d2d6; background:#fff; cursor:pointer; font-size:1rem; }
+  .nav .count { min-width:64px; text-align:center; font-variant-numeric:tabular-nums; color:var(--ink2); font-size:.95rem; }
+  .progress { position:fixed; left:0; top:0; height:3px; background:var(--accent); transition:width .6s var(--ease); z-index:6; }
+  code { background:var(--well); padding:2px 8px; border-radius:8px; font-size:.95em; }
+  @media (max-width:800px){ .grid3,.call,.routes{grid-template-columns:1fr} canvas.orb{opacity:.25} .slide{padding:5vh 6vw; overflow-y:auto; align-content:start} }
+  @media (prefers-reduced-motion:reduce){ *{animation-duration:.01s!important; transition-duration:.01s!important} }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<section class="slide dark">
+  <canvas class="orb" id="orb" aria-hidden="true"></canvas>
+  <span class="eyebrow in">BharatGen Embeddathon 2026 · Built on Param 2 Embedding</span>
+  <h1 class="stack in"><span>Hear.</span><span>Understand.</span><span class="lit">Route<span class="dot">.</span></span></h1>
+  <p class="in">Dhyan (ध्यान, attention) is a listening layer for AI call centres and chat agents, in every Indian language.</p>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">The problem</span>
+  <h2 class="in">India's calls are moving to AI agents. They do not listen.</h2>
+  <p class="in">Callers speak Hindi, Tamil, Bengali or Hinglish. They get angry, sad, scared or confused, or ask for a person. A bot that cannot hear this keeps reading its script, goes round in circles, and can miss someone in crisis. And when it answers through machine translation, a dropped condition or a wrong figure misinforms the caller.</p>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">A real turn of a call</span>
+  <div class="call in">
+    <div class="bubbles">
+      <div class="bubble">नमस्ते, मेरा रिफंड अभी तक नहीं आया है।</div>
+      <div class="bubble agent">मैं आपकी मदद करता हूँ। कृपया अपना ऑर्डर नंबर बताइए।</div>
+      <div class="bubble">तीसरी बार फ़ोन कर रहा हूँ, अब तक कुछ नहीं हुआ।<small>Angry · De-escalate</small></div>
+      <div class="bubble agent">असुविधा के लिए खेद है। कृपया अपना ऑर्डर नंबर बताइए।</div>
+      <div class="bubble">मुझे किसी अधिकारी से बात करवाइए, मशीन से नहीं।<small>Wants a person · Hand over now</small></div>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="route"><span class="badge">Hand over to a person</span><b style="font-size:1.4rem">Hand over now</b>
+        <ol><li>Confirm that you are connecting them to a person.</li><li>Do not try to keep them with the bot.</li><li>Pass the conversation, so they need not repeat themselves.</li></ol></div>
+      <div class="meter on"><span>Wants a person</span><i style="--w:62%"></i><b>0.37</b></div>
+      <div class="meter"><span>Afraid</span><i style="--w:10%"></i><b>0.06</b></div>
+      <div class="meter"><span>Angry</span><i style="--w:2%"></i><b>0.01</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">Every turn, in 22 languages</span>
+  <h2 class="in">Feelings, needs, strain, and one route.</h2>
+  <div class="grid3 in">
+    <div class="tile"><h3>Feelings</h3><p>Anger, sadness, fear, distress, confusion, satisfaction, scored on every caller turn.</p></div>
+    <div class="tile"><h3>Needs</h3><p>Wants a person, urgency (fraud, theft, emergency), abuse; a caller repeating, a bot looping.</p></div>
+    <div class="tile"><h3>Before speaking</h3><p>The translated reply is checked against the English one, point by point and figure by figure.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">13 routes, checked in order</span>
+  <div class="routes in">
+    <div class="r" style="--k:0"><span>01</span><div><b>Safety first</b><em>Distress: helpline 14416, a trained person now</em></div></div>
+    <div class="r" style="--k:1"><span>02</span><div><b>Emergency desk</b><em>Fraud, theft, emergency: protect, then transfer</em></div></div>
+    <div class="r" style="--k:2"><span>03</span><div><b>Hand over now</b><em>Asks for a person: no retention offers</em></div></div>
+    <div class="r" style="--k:3"><span>04</span><div><b>Empathy, then a senior</b><em>Angry and sad together</em></div></div>
+    <div class="r" style="--k:4"><span>05</span><div><b>Reassure and secure</b><em>Afraid</em></div></div>
+    <div class="r" style="--k:5"><span>06</span><div><b>Escalate</b><em>Strain built up, abuse twice, bot looping</em></div></div>
+    <div class="r" style="--k:6"><span>07</span><div><b>Calm boundary</b><em>Abusive, the first time</em></div></div>
+    <div class="r" style="--k:7"><span>08</span><div><b>De-escalate</b><em>Angry</em></div></div>
+    <div class="r" style="--k:8"><span>09</span><div><b>Gentle care</b><em>Sad</em></div></div>
+    <div class="r" style="--k:9"><span>10</span><div><b>Make it simple</b><em>Confused, or repeating</em></div></div>
+    <div class="r" style="--k:10"><span>11</span><div><b>Change approach</b><em>The bot gave the same answer again</em></div></div>
+    <div class="r" style="--k:11"><span>12–13</span><div><b>Close warmly · Carry on</b><em>Satisfied · nothing worrying</em></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">How, with no language model</span>
+  <h2 class="in">Example phrases, not training. Param 2 does the rest.</h2>
+  <p class="in">Each feeling is a few example phrases, mostly in English. Param 2 Embedding places a Tamil or Odia sentence near the English one that means the same, so the same phrases work across Indian languages. Each turn is one vector; the language's usual direction is taken away; scores, strain and routes are arithmetic. Nothing is generated: every step the agent sees was written in advance.</p>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">Tested on real requests, not used for tuning</span>
+  <h2 class="in">Five English examples route seven Indian languages.</h2>
+  <div class="bars in">
+    <div class="bar"><span>Hindi</span><i style="--w:69%"></i><b>69%</b></div>
+    <div class="bar"><span>Bengali</span><i style="--w:65%"></i><b>65%</b></div>
+    <div class="bar"><span>Malayalam</span><i style="--w:65%"></i><b>65%</b></div>
+    <div class="bar"><span>Urdu</span><i style="--w:63%"></i><b>63%</b></div>
+    <div class="bar"><span>Tamil</span><i style="--w:62%"></i><b>62%</b></div>
+    <div class="bar"><span>Kannada</span><i style="--w:62%"></i><b>62%</b></div>
+    <div class="bar"><span>Telugu</span><i style="--w:60%"></i><b>60%</b></div>
+    <div class="bar kw"><span>Keywords</span><i style="--w:1%"></i><b>0.6%</b></div>
+  </div>
+  <p class="in">MASSIVE (Amazon): real voice-assistant requests, 60 topics, 200 per language. Chance is 1.7%. On 70 caller turns we wrote in 13 languages, 65 take the expected route.</p>
+</section>
+
+<section class="slide">
+  <span class="eyebrow in">One engine, three uses</span>
+  <div class="grid3 in">
+    <div class="tile"><b class="hot">13</b><h3>routes for any agent</h3><p><code>POST /api/listen</code> and the MCP tool <code>listen_to_call</code>.</p></div>
+    <div class="tile"><b>500→5000</b><h3>caught before speaking</h3><p><code>POST /api/reply</code> and <code>check_reply</code>: dropped points and changed figures.</p></div>
+    <div class="tile"><b class="hot">8.4%</b><h3>of machine-translated MMLU broken</h3><p>Tulya audited 168,504 translated questions; human translation: 0.4%.</p></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <span class="eyebrow in">For BharatGen</span>
+  <h2 class="in" style="color:#fff">The ears of every Indian-language agent.</h2>
+  <p class="in">Dhyan sits after any speech-to-text step, such as BharatGen's own speech models, and before any agent. It shows Param 2 doing what search boxes cannot: hearing how people feel, in their own language, and keeping agents honest when they translate.</p>
+  <p class="in" style="color:#fff;font-weight:600">tulya-gamma.vercel.app · github.com/agarwal-tanmay-work/tulya</p>
+</section>
+
+</main>
+<nav class="nav" aria-label="Slides"><button id="prev" aria-label="Previous slide">←</button><span class="count" id="count"></span><button id="next" aria-label="Next slide">→</button></nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let at = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  const show = (k) => {
+    at = Math.max(0, Math.min(slides.length - 1, k));
+    slides.forEach((s, i) => s.classList.toggle("on", i === at));
+    document.getElementById("count").textContent = `${at + 1} / ${slides.length}`;
+    document.getElementById("progress").style.width = `${((at + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${at + 1}`);
+  };
+  document.getElementById("prev").onclick = () => show(at - 1);
+  document.getElementById("next").onclick = () => show(at + 1);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(at + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(at - 1); }
+  });
+  let x0 = null;
+  addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; });
+  addEventListener("touchend", (e) => { if (x0 !== null) { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); x0 = null; } });
+  show(at);
+  // A dotted sphere on the first slide; the red dots are the callers who need a person.
+  const c = document.getElementById("orb"), g = c.getContext("2d"), N = 1100, G = Math.PI * (3 - Math.sqrt(5));
+  const pts = Array.from({ length: N }, (_, i) => { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = G * i; return [Math.cos(t) * r, y, Math.sin(t) * r, ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1]; });
+  let a = 0;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function draw() {
+    const s = c.clientWidth * Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== s) c.width = c.height = s;
+    g.clearRect(0, 0, s, s); const m = s / 2, R = s * .42, co = Math.cos(a), si = Math.sin(a);
+    for (const [x, y, z, k] of pts) { const f = (-x * si + z * co + 1) / 2, X = x * co + z * si; g.globalAlpha = .1 + .85 * f; g.fillStyle = k < .14 ? "#ff4a1c" : "#e9e9ec"; g.beginPath(); g.arc(m + X * R, m - y * R, (.4 + 2.4 * f ** 1.6) * s / 700, 0, 7); g.fill(); }
+    a += .0025; if (!still) requestAnimationFrame(draw);
+  })();
+</script>
+</body>
+</html>
