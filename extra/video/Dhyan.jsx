@@ -79,7 +79,7 @@ const Results = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {BARS.map(([n, v], i) => { const w = interpolate(f, [20 + i * 4, 70 + i * 4], [0, v], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }); return <div key={n} style={{ display: "grid", gridTemplateColumns: "220px 1fr 120px", gap: 20, alignItems: "center", fontSize: 32 }}><span>{n}</span><div style={{ height: 22, background: "#f5f5f5", borderRadius: 11 }}><div style={{ width: `${w}%`, height: "100%", background: n === "Keywords" ? PALE : INK, borderRadius: 11 }} /></div><b style={{ textAlign: "right" }}>{v < 1 ? `${v}%` : `${Math.round(w)}%`}</b></div>; })}
     </div>
-    <Rise delay={60}><P>60 topics, 200 requests per language. Chance: 1.7%. No language model inside: Param 2 Embedding and arithmetic.</P></Rise>
+    <Rise delay={60}><P>59 topics, 200 requests per language. Chance: 1.7%. No language model inside: Param 2 Embedding and arithmetic.</P></Rise>
   </Card>;
 };
 

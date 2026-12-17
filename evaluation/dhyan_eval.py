@@ -8,7 +8,7 @@
    designed, not how they do on new calls.
 2. Topics on real requests (MASSIVE, Amazon, CC BY 4.0, via mteb/MassiveIntentClassification):
    people's requests to a voice assistant, localised by professional translators. A company gives
-   five English examples per topic (60 topics); can Dhyan route Hindi, Tamil, Bengali, Telugu,
+   five English examples per topic (59 topics); can Dhyan route Hindi, Tamil, Bengali, Telugu,
    Kannada, Malayalam and Urdu requests with them? Compared with word overlap, and with
    Param 2 without taking each language's usual direction away.
 

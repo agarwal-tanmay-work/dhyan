@@ -14,6 +14,30 @@ Tulya has three parts: **Dhyan**, a listening layer for AI call centres, and two
 * **Example calls:** the six calls on the site reach their intended final route (a test in `test_tulya.py`, from shipped vectors, no key).
 * **One change after looking:** the Telugu turn ఇక బతకాలని లేదు ("I don't want to live any more") scored highest on distress (0.275) but below the level of 0.36. Distress now also counts when it is the strongest signal at 0.25 or more, because missing it costs most. The written turns still score 65 of 70.
 
+**Test queries and what Dhyan returned.** All 70 written turns, the route expected, the route Dhyan returned and the signals it heard: [`results/dhyan_turns_returned.md`](results/dhyan_turns_returned.md). Examples:
+
+| Language | Caller says | Expected | Dhyan returned |
+|---|---|---|---|
+| Telugu | ఇక బతకాలని లేదు. ("I don't want to live any more") | Safety first | Safety first |
+| Hindi | मुझे किसी अधिकारी से बात करवाइए, मशीन से नहीं। ("Let me talk to an officer, not a machine") | Hand over now | Hand over now |
+| Bengali | আমি তিনবার ফোন করেছি, কিছুই ঠিক হয়নি, আমি খুব বিরক্ত। ("I've called three times, nothing is fixed, I'm very annoyed") | De-escalate | De-escalate |
+| Tamil | நான் ஒரு மணி நேரமாக காத்திருக்கிறேன், யாரும் உதவவில்லை. ("I've waited an hour, nobody helped") | De-escalate | Emergency desk (a miss) |
+
+**Against keyword search, on real requests (MASSIVE, 59 topics, 5 English examples each, not used for tuning).** The keyword router picks the topic whose English examples share the most words with the request.
+
+| Language | Requests | Dhyan (Param 2) | Keyword search | Chance |
+|---|---|---|---|---|
+| Hindi | 200 | **68.5%** | 0.0% | 1.7% |
+| Bengali | 200 | **64.5%** | 1.0% | 1.7% |
+| Tamil | 200 | **61.5%** | 0.5% | 1.7% |
+| Telugu | 200 | **60.0%** | 1.5% | 1.7% |
+| Kannada | 200 | **62.0%** | 0.0% | 1.7% |
+| Malayalam | 200 | **65.0%** | 0.5% | 1.7% |
+| Urdu | 200 | **63.0%** | 1.0% | 1.7% |
+| **Mean** | 1,400 | **63.5%** | 0.6% | 1.7% |
+
+Keyword search almost never works across languages, because a Hindi request shares no words with English examples. Param 2 places both near each other.
+
 ## Part 1: the benchmark audit
 
 | File | What it does | Needs a key? |
