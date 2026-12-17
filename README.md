@@ -13,7 +13,7 @@ The only AI model inside is BharatGen's **Param 2 Embedding**. There is no langu
 | **Live product** | [dhyan-bharatgen.vercel.app](https://dhyan-bharatgen.vercel.app) · [Supervisor's desk](https://dhyan-bharatgen.vercel.app/#/desk) · [Every route](https://dhyan-bharatgen.vercel.app/#/routes) |
 | **Pitch deck** | [Animated, in the browser](https://dhyan-bharatgen.vercel.app/pitch.html) (arrow keys) · [PDF](extra/dhyan-pitch.pdf) · [PowerPoint with speaker notes](extra/dhyan-pitch.pptx) · [editable PowerPoint](extra/dhyan-slides.pptx) |
 | **Demo video** | [58 seconds, made with Remotion](extra/dhyan-demo.mp4) ([source](extra/video/)) · [41-second walkthrough of the real app](extra/dhyan-app-walkthrough.mp4) |
-| **Evaluation** | [How well it listens](#how-well-it-listens) · [All test results](evaluation/README.md) |
+| **Evaluation** | [EVALUATION.md](EVALUATION.md) · [How well it listens](#how-well-it-listens) · [All test results](evaluation/README.md) |
 | **For agents** | [HTTP API](#plug-it-into-an-agent) · [MCP server](src/dhyan/mcp.py) |
 
 ---
