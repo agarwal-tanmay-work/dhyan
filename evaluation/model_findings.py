@@ -1,8 +1,8 @@
-"""What we found out about Param 2 Embedding while building Tulya. Test documents only.
+"""What we found out about Param 2 Embedding while building Dhyan. Test documents only.
 
 1. Two cheap corrections to the raw similarities, with no training and no extra model call:
    take away the average vector, then compare each pair with its neighbours. First on plain
-   translation matching, in all 253 pairs of languages, then inside documents, as Tulya does.
+   translation matching, in all 253 pairs of languages, then inside documents, as Dhyan does.
 2. How short a text can get, and what the usual average of a language does for it.
 3. How much of each vector is needed.
 4. The vector of two joined sentences is nearly the average of their own vectors.

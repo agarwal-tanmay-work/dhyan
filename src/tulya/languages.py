@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Language:
-    code: str        # short code used everywhere in Tulya
+    code: str        # short code used everywhere in Dhyan
     name: str        # English name
     native: str      # name in the language's own script
     in22: str        # column name in the IN22 test set

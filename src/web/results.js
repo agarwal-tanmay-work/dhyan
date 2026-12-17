@@ -1,4 +1,4 @@
-// How well it works: the numbers, where they come from, and what Tulya cannot do.
+// How well it works: the numbers, where they come from, and what Dhyan cannot do.
 
 import { h, load } from "./dom.js";
 import { native, spoken } from "./languages.js";
@@ -13,7 +13,7 @@ function plot(results) {
     h("div", { class: "plot-row axis" }, h("span"), h("div", { class: "plot-track" }, [0, 0.25, 0.5, 0.75, 1].map((x) => h("span", { style: `left:${100 * x}%` }, `${100 * x}%`))), h("span")),
     codes.map((code) => {
       const row = results.by_language[code];
-      return h("div", { class: "plot-row", title: `${spoken(code)}: Tulya ${percent(row.tulya.f1)}, ${t("plot.nearest")} ${percent(row.nearest.f1)}, ${t("plot.keyword")} ${percent(row.keyword.f1)}` },
+      return h("div", { class: "plot-row", title: `${spoken(code)}: Dhyan ${percent(row.tulya.f1)}, ${t("plot.nearest")} ${percent(row.nearest.f1)}, ${t("plot.keyword")} ${percent(row.keyword.f1)}` },
         h("span", {}, spoken(code)),
         h("div", { class: "plot-track" }, dot("keyword", row.keyword.f1), dot("nearest", row.nearest.f1), dot("tulya", row.tulya.f1)),
         h("span", { class: "num" }, percent(row.tulya.f1)));
@@ -35,7 +35,7 @@ export async function results() {
     h("section", { class: "band" }, h("div", { class: "wrap" },
       h("div", { class: "band-head" }, h("h2", {}, t("plot.title")), h("p", { class: "lead" }, t("plot.lead"))),
       h("div", { class: "key", style: "margin-bottom:14px" },
-        h("span", {}, h("i", { class: "dot tulya", style: "position:static;transform:none;height:14px;width:14px" }), "Tulya"),
+        h("span", {}, h("i", { class: "dot tulya", style: "position:static;transform:none;height:14px;width:14px" }), "Dhyan"),
         h("span", {}, h("i", { class: "dot nearest", style: "position:static;transform:none;height:11px;width:11px" }), t("plot.nearest")),
         h("span", {}, h("i", { class: "dot keyword", style: "position:static;transform:none;height:10px;width:10px" }), t("plot.keyword"))),
       plot(r.seeded))),
@@ -43,7 +43,7 @@ export async function results() {
       h("div", { class: "band-head" }, h("h2", {}, t("table.title")), h("p", { class: "lead" }, t("table.lead"))),
       h("div", { class: "grid-scroll" }, h("table", { class: "plain-table", style: "min-width:620px" },
         h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("table.method")), h("th", { scope: "col", class: "num" }, t("table.found")), h("th", { scope: "col", class: "num" }, t("table.right")), h("th", { scope: "col" }, t("table.what")))),
-        h("tbody", {}, row("Tulya", o.tulya, t("method.tulya")), row(t("plot.nearest"), o.nearest, t("method.nearest")), row(t("plot.keyword"), o.keyword, t("method.keyword")), row(t("method.length.name"), o.length, t("method.length"))))))),
+        h("tbody", {}, row("Dhyan", o.tulya, t("method.tulya")), row(t("plot.nearest"), o.nearest, t("method.nearest")), row(t("plot.keyword"), o.keyword, t("method.keyword")), row(t("method.length.name"), o.length, t("method.length"))))))),
     h("section", { class: "band" }, h("div", { class: "wrap" },
       h("div", { class: "band-head" }, h("h2", {}, t("figures.title")), h("p", { class: "lead" }, t("figures.lead", { caught: percent(slips[0] / slips[1]), tried: slips[1].toLocaleString("en-IN") }))),
       h("table", { class: "plain-table", style: "max-width:620px" },

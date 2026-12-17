@@ -2,14 +2,14 @@
 
 A similarity search is not enough for this. Ask "is this point in the Tamil version?" and
 a search returns the closest Tamil sentence, which is often close because it is about the
-same scheme, not because it says the same thing. So Tulya aligns the two notices as wholes:
+same scheme, not because it says the same thing. So Dhyan aligns the two notices as wholes:
 
     a sentence that is already the translation of one point cannot vouch for another.
 
 The method is plain arithmetic on Param 2 vectors:
 
 0. Clean the vectors. In a notice about one scheme every sentence resembles every other, and
-   each language adds its own offset. Both are shared by the whole document, so Tulya takes
+   each language adds its own offset. Both are shared by the whole document, so Dhyan takes
    the document's average away from each sentence, and then asks how much closer two
    sentences are than their neighbours are, not how close they are. This needs no training
    and no extra model call, and it matters most for the languages that score lowest

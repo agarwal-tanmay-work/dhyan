@@ -13,7 +13,7 @@ from .segment import CELL, letters
 
 
 class Unreadable(ValueError):
-    """The file holds no text Tulya can use. The message is safe to show to a user."""
+    """The file holds no text Dhyan can use. The message is safe to show to a user."""
 
 
 def _docx(data: bytes) -> str:
@@ -133,7 +133,7 @@ def read_file(name: str, data: bytes) -> str:
     if kind == "doc":
         raise Unreadable("Old .doc files cannot be read. Save it as .docx or PDF and try again.")
     if kind not in READERS:
-        raise Unreadable(f"Tulya reads {KINDS} files.")
+        raise Unreadable(f"Dhyan reads {KINDS} files.")
     if not data.strip():
         raise Unreadable("This file is empty.")
     try:

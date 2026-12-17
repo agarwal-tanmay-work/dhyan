@@ -1,4 +1,4 @@
-"""What we compare Tulya with. None of these is part of the product.
+"""What we compare Dhyan with. None of these is part of the product.
 
 keyword   word search across scripts. Words are reduced to their consonants in Latin letters
           (केरल, கேரளா and Kerala all become "krl") so that names and loan words can match,
@@ -6,7 +6,7 @@ keyword   word search across scripts. Words are reduced to their consonants in L
           a plain one finds nothing at all between, say, English and Tamil.
 length    the classic way to align translations without understanding them: long sentences
           tend to have long translations (Gale and Church, 1993).
-nearest   Param 2 without Tulya: take the closest sentence, and call the point missing if
+nearest   Param 2 without Dhyan: take the closest sentence, and call the point missing if
           that sentence is not close enough.
 """
 

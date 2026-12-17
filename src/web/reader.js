@@ -158,8 +158,8 @@ const xml = (text) => text.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;"
 export function saveTmx(report, code, name) {
   const units = pairs(report, code).map((p) => `<tu><prop type="x-similarity">${p.score}</prop>`
     + `<tuv xml:lang="${base(report.language)}"><seg>${xml(p.source)}</seg></tuv><tuv xml:lang="${base(code)}"><seg>${xml(p.target)}</seg></tuv></tu>`);
-  save(`${name}-${code}.tmx`, `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="Tulya" creationtoolversion="1.0" `
-    + `datatype="plaintext" segtype="sentence" adminlang="en" srclang="${base(report.language)}" o-tmf="Tulya"/><body>\n${units.join("\n")}\n</body></tmx>\n`, "application/xml");
+  save(`${name}-${code}.tmx`, `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="Dhyan" creationtoolversion="1.0" `
+    + `datatype="plaintext" segtype="sentence" adminlang="en" srclang="${base(report.language)}" o-tmf="Dhyan"/><body>\n${units.join("\n")}\n</body></tmx>\n`, "application/xml");
 }
 
 /** The reader with its tabs and tools. */

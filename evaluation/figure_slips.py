@@ -1,7 +1,7 @@
 """Test 3. Wrong figures, planted in real translations.
 
 We take sentence pairs from the real notices whose figures agree, change one figure in the
-translation the way a typist would, and see whether Tulya notices. The model plays no part:
+translation the way a typist would, and see whether Dhyan notices. The model plays no part:
 figures are compared by rules.
 """
 

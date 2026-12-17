@@ -1,4 +1,4 @@
-"""Tulya's web server.
+"""Dhyan's web server.
 
     python src/server.py            then open http://localhost:8000
 
@@ -55,12 +55,12 @@ CHECKS_PER_TEN_MINUTES = 30      # per visitor
 SHARED_TOKENS_PER_VISITOR = int(os.environ.get("TULYA_TOKENS_PER_VISITOR", "150000"))  # a day
 SHARED_TOKENS_PER_DAY = int(os.environ.get("TULYA_TOKENS_PER_DAY", "400000"))          # a day, all visitors
 
-app = FastAPI(title="Tulya", description="Shows what a translated notice leaves out.")
+app = FastAPI(title="Dhyan", description="Shows what a translated notice leaves out.")
 
 
 class Text(BaseModel):
     text: str = Field(max_length=MAX_LETTERS)
-    language: str = ""           # empty: Tulya recognises it
+    language: str = ""           # empty: Dhyan recognises it
 
 
 class CheckRequest(BaseModel):
@@ -130,21 +130,21 @@ async def plain_words(_: Request, error: RequestValidationError) -> JSONResponse
     elif kind == "string_too_long":
         message = f"One of the texts is longer than {MAX_LETTERS:,} letters. Please check a shorter part."
     elif kind == "too_long" and "items" in place:
-        message = f"Tulya audits up to {MAX_AUDIT} items at once."
+        message = f"Dhyan audits up to {MAX_AUDIT} items at once."
     elif kind == "too_long" and "options" in place:
         message = "An item can have at most 10 options."
     elif kind == "too_short" and "options" in place:
         message = "An item needs at least two options."
     elif kind == "too_long":
-        message = f"Tulya compares up to {MAX_VERSIONS} translations at once."
+        message = f"Dhyan compares up to {MAX_VERSIONS} translations at once."
     elif kind == "too_short" and "items" in place:
         message = "Send at least one item to audit."
     elif kind == "too_short":
-        message = "Tulya needs an original and at least one translation."
+        message = "Dhyan needs an original and at least one translation."
     elif kind in ("greater_than_equal", "less_than_equal") and "answer" in place:
         message = "The right answer must be one of the options."
     else:
-        message = "Tulya could not read this request."
+        message = "Dhyan could not read this request."
     return JSONResponse({"detail": message}, 422)
 
 
@@ -198,7 +198,7 @@ def notices() -> FileResponse:
 def notice(prid: str) -> FileResponse:
     path = report.memory.DATA / "notices" / f"{prid}.json"
     if not prid.isdigit() or not path.exists():
-        raise HTTPException(404, "Tulya has no notice with this number.")
+        raise HTTPException(404, "Dhyan has no notice with this number.")
     return FileResponse(path, media_type="application/json")
 
 
@@ -332,7 +332,7 @@ def bench_index() -> FileResponse:
 def bench_set(name: str) -> FileResponse:
     path = BENCH / "evaluation.json" if name == "evaluation" else BENCH / "sets" / f"{name}.json"
     if not re.fullmatch(r"[a-z]+-[a-z]{2,3}|evaluation", name) or not path.exists():
-        raise HTTPException(404, "Tulya has not audited a benchmark of this name.")
+        raise HTTPException(404, "Dhyan has not audited a benchmark of this name.")
     return FileResponse(path, media_type="application/json")
 
 

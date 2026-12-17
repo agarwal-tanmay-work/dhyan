@@ -1,4 +1,4 @@
-"""Build the data that ships with Tulya: real notices, compared in every language.
+"""Build the data that ships with Dhyan: real notices, compared in every language.
 
     python src/build_notices.py ids.txt [--offline]
 

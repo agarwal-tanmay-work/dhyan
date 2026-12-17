@@ -1,6 +1,6 @@
-# How we tested Tulya
+# How we tested Dhyan
 
-Tulya has three parts: **Dhyan**, a listening layer for AI call centres, and two audits built on the same engine. **The benchmark audit** checks translated multiple-choice tests (the main product). **The notices check** finds what a translated government notice leaves out (its first use). Both are tested here.
+Dhyan has three parts: **Dhyan**, a listening layer for AI call centres, and two audits built on the same engine. **The benchmark audit** checks translated multiple-choice tests (the main product). **The notices check** finds what a translated government notice leaves out (its first use). Both are tested here.
 
 ## Part 0: Dhyan, the listening layer
 
@@ -58,7 +58,7 @@ Keyword search almost never works across languages, because a Hindi request shar
 | The question is replaced by another item's | 587 | 34.9% | 99.3% | **99.3%** |
 | The question becomes one word, repeated | 587 | 98.5% | 93.2% | **99.3%** |
 
-Of the 600 human-translated items in the sample, 13 were flagged before anything was broken. Read with the English beside them: all 6 broken or weakened flags were real faults; of 7 "worth a look" flags, 3 were real and 4 were numbers written as words. 20 random broken items of Sarvam's Hindi were all real faults. The reading was done by an AI coding assistant, not by native speakers. The full per-set results are in the main [README](../README.md#what-tulya-found) and in `results/bench_audit.json`.
+Of the 600 human-translated items in the sample, 13 were flagged before anything was broken. Read with the English beside them: all 6 broken or weakened flags were real faults; of 7 "worth a look" flags, 3 were real and 4 were numbers written as words. 20 random broken items of Sarvam's Hindi were all real faults. The reading was done by an AI coding assistant, not by native speakers. The full per-set results are in the main [README](../README.md#what-dhyan-found) and in `results/bench_audit.json`.
 
 ### One change made after looking
 
@@ -78,7 +78,7 @@ python evaluation/model_findings.py    # what we found out about Param 2
 pytest evaluation                      # 64 checks of the code itself
 ```
 
-| | What we did | What Tulya did |
+| | What we did | What Dhyan did |
 |---|---|---|
 | **Test 1** | Removed 9,210 sentences from professional translations in all 22 scheduled languages | Found **98.0%**. Of its alarms, **97.2%** were right |
 | **Test 2** | Read 12 official translations in full, 212 points | **89 of 94** alarms were right. It found 89 of 93 gaps |
@@ -93,19 +93,19 @@ pytest evaluation                      # 64 checks of the code itself
 
 | Method | Gaps found | Alarms that were right | False alarms |
 |---|---|---|---|
-| **Tulya** | **98.0%** | **97.2%** | **1.1%** |
+| **Dhyan** | **98.0%** | **97.2%** | **1.1%** |
 | Param 2, closest sentence | 97.6% | 72.0% | 15.6% |
 | Keyword search | 75.7% | 41.2% | 44.3% |
 | Sentence length (Gale and Church, 1993) | 7.5% | 56.2% | 2.4% |
 
 * *False alarms* counts sentences that are there but were called left out.
 * *Keyword search* is at its best here. Words are reduced to their consonants, so that केरल, கேரளா and Kerala can match. A plain keyword search finds nothing at all between English and Tamil.
-* Tulya also reports sentences that only the translation has. It found 89.8% of the 3,309 we added, and 96.9% of those reports were right.
+* Dhyan also reports sentences that only the translation has. It found 89.8% of the 3,309 we added, and 96.9% of those reports were right.
 
 <details>
 <summary><b>All 22 languages, one by one</b></summary>
 
-| Language | Tulya found | right | Closest sentence found | right | Keyword found | right |
+| Language | Dhyan found | right | Closest sentence found | right | Keyword found | right |
 |---|---|---|---|---|---|---|
 | Marathi | 99% | 100% | 95% | 81% | 75% | 38% |
 | Punjabi | 99% | 100% | 98% | 73% | 71% | 47% |
@@ -130,7 +130,7 @@ pytest evaluation                      # 64 checks of the code itself
 | Santali | 97% | 96% | 98% | 55% | 82% | 42% |
 | Manipuri | 95% | 76% | 100% | 30% | 74% | 43% |
 
-Manipuri is in Meetei Mayek script in this test. The official notices use Bengali script for it. There Tulya matched every point in all 29 notices, six of them loosely.
+Manipuri is in Meetei Mayek script in this test. The official notices use Bengali script for it. There Dhyan matched every point in all 29 notices, six of them loosely.
 </details>
 
 The raw material is in [`results/seeded_cases.csv`](results/seeded_cases.csv): for each of the 1,320 documents, the sentences we removed and what each method answered.
@@ -144,19 +144,19 @@ This is from the real Tamil notice on the Atal Pension Yojana. Two English point
 | Need for Extension: Sustained government support is essential for continued awareness, capacity building… | 0.728 | **No** |
 | Gap funding to meet viability requirements and ensure sustainability of the scheme. | 0.721 | Yes |
 
-The point that is missing scores *higher* than the point that is there. No cut-off can separate them. Tulya can, because that Tamil sentence is already the translation of other points, and a sentence may vouch only once.
+The point that is missing scores *higher* than the point that is there. No cut-off can separate them. Dhyan can, because that Tamil sentence is already the translation of other points, and a sentence may vouch only once.
 
 ## Test 2. Real notices, read in full
 
 The test above uses damage that we made. So we also drew 12 official translations at random (five Tamil, four Bengali, two Marathi, one other), leaving out every version we had looked at while building. They were drawn after the matching method was finished. Later changes only touched how figures and headings are read. Each version was read from start to end, and each of the 212 points was marked as there or not there.
 
-| Tulya said | Points | Right |
+| Dhyan said | Points | Right |
 |---|---|---|
 | left out | 94 | 89 |
 | there | 113 | 110 |
 | please check | 5 | (left to the reader on purpose) |
 
-**Who did the reading:** an AI coding assistant, not native speakers, and it could see what Tulya had answered. That is the weakest spot of this test. A blind review by native speakers is the first thing we would do next. Every judgement is in [`review.json`](review.json), so anyone who reads Tamil, Bengali or Marathi can check it. `python evaluation/score_review.py` prints the nine disagreements.
+**Who did the reading:** an AI coding assistant, not native speakers, and it could see what Dhyan had answered. That is the weakest spot of this test. A blind review by native speakers is the first thing we would do next. Every judgement is in [`review.json`](review.json), so anyone who reads Tamil, Bengali or Marathi can check it. `python evaluation/score_review.py` prints the nine disagreements.
 
 ## Test 3. Wrong figures
 
@@ -170,7 +170,7 @@ We took sentence pairs from the real notices whose figures agree, and changed on
 | Figure left out | 1,543 of 1,764 | 87.5% |
 | **All** | **6,310 of 7,083** | **89.1%** |
 
-On the real notices as they were published, Tulya raised 20 alerts about 19 different figures. We read all of them against the pages at PIB, and all were real mistakes. Each time, nine or more other language versions agree with the English figure.
+On the real notices as they were published, Dhyan raised 20 alerts about 19 different figures. We read all of them against the pages at PIB, and all were real mistakes. Each time, nine or more other language versions agree with the English figure.
 
 | English | Became | In | Notice |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Storing each number in one byte instead of four changed the result of test 1 by 
 
 ### 5. Joined sentences need no new call
 
-The vector of two joined sentences is almost the average of their own vectors, weighted by length (similarity 0.966 on 440 pairs). Tulya uses this to try every way of joining sentences without calling the model again.
+The vector of two joined sentences is almost the average of their own vectors, weighted by length (similarity 0.966 on 440 pairs). Dhyan uses this to try every way of joining sentences without calling the model again.
 
 ## What we tried and dropped
 
@@ -256,8 +256,8 @@ The vector of two joined sentences is almost the average of their own vectors, w
 
 * IN22-Gen sentences are not notices, and its documents are collections, not stories. Test 2 exists for that reason.
 * Two official versions are not in the comparison, because our API credits ran out before the model had read their last sentences: the Telugu version of PRID 2334972 and the Bengali version of PRID 2258113.
-* Nothing here measures how *well* a point is translated. In one Tamil notice a price rise for safflower became a price for saffron, and Tulya says the point is there.
-* "Is eligible" and "is not eligible" look alike to an embedding model. Tulya does not catch a lost "not".
+* Nothing here measures how *well* a point is translated. In one Tamil notice a price rise for safflower became a price for saffron, and Dhyan says the point is there.
+* "Is eligible" and "is not eligible" look alike to an embedding model. Dhyan does not catch a lost "not".
 
 ## Files
 
@@ -269,6 +269,6 @@ The vector of two joined sentences is almost the average of their own vectors, w
 | `draw_review.py`, `review.json`, `score_review.py`, `results/review.json` | test 2 |
 | `figure_slips.py`, `results/figure_slips.json` | test 3 |
 | `model_findings.py`, `results/model_findings.json` | the section on Param 2 |
-| `publish.py`, `results/wrong_figures.csv`, `results/left_out.csv` | lists of what Tulya found in the real notices |
+| `publish.py`, `results/wrong_figures.csv`, `results/left_out.csv` | lists of what Dhyan found in the real notices |
 | `make_usual.py`, `make_sample.py` | the average vector of each language; the 22-language example in the app |
 | `test_tulya.py` | tests of the code |

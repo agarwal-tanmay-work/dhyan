@@ -1,6 +1,6 @@
 """How has this been said before? Past official translations for a missing point.
 
-Tulya never writes a translation. For a point that is missing in Tamil it looks for points
+Dhyan never writes a translation. For a point that is missing in Tamil it looks for points
 with the same meaning in other official notices, and shows how their Tamil versions put it.
 Translators call this a translation memory. Ordinary ones match spelling, so they need the
 same words. This one matches meaning.
@@ -44,7 +44,7 @@ class Memory:
 
 @lru_cache(maxsize=1)
 def shipped() -> Memory:
-    """The memory that ships with Tulya, built from the notices in src/data."""
+    """The memory that ships with Dhyan, built from the notices in src/data."""
     vectors, entries = DATA / "memory.npz", DATA / "memory.json"
     if not vectors.exists():
         return Memory(np.zeros((0, 1), np.float32), [])

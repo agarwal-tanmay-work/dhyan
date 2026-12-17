@@ -18,7 +18,7 @@ PAGE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID={}"
 PUBLIC_LINK = "https://pib.gov.in/PressReleasePage.aspx?PRID={}"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
 
-# How PIB labels each language, and Tulya's code for it. "Bengali-TR" is a second Bengali
+# How PIB labels each language, and Dhyan's code for it. "Bengali-TR" is a second Bengali
 # version written for Tripura, so it is kept apart from the Kolkata version.
 LABELS = {
     "English": "en", "हिन्दी": "hi", "Hindi": "hi", "Urdu": "ur", "Marathi": "mr", "Bengali": "bn",

@@ -1,8 +1,8 @@
 """Test 2, step 1. Draw real translations at random, to be read in full.
 
 Twelve versions: five Tamil, four Bengali (either desk), two Marathi, and one of a language
-that Tulya calls complete. Only versions with at most 30 points, so each can be read with care.
-Versions that were looked at while Tulya was being built are left out of the draw.
+that Dhyan calls complete. Only versions with at most 30 points, so each can be read with care.
+Versions that were looked at while Dhyan was being built are left out of the draw.
 
 The draw was made once, on 17 December 2026. Rebuilding the notices changes the pool, so
 running this again may draw others: the twelve that were read are listed in review.json.

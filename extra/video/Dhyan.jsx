@@ -86,7 +86,7 @@ const Results = () => {
 const Close = () => <Card dark>
   <Rise><H size={110}>Every caller heard,<br />in their own language.</H></Rise>
   <Rise delay={14}><P dark>The only AI model inside is Param 2 Embedding by BharatGen.</P></Rise>
-  <Rise delay={26}><div style={{ fontSize: 40, fontWeight: 650 }}>tulya-gamma.vercel.app · github.com/agarwal-tanmay-work/tulya</div></Rise>
+  <Rise delay={26}><div style={{ fontSize: 40, fontWeight: 650 }}>dhyan-bharatgen.vercel.app · github.com/agarwal-tanmay-work/dhyan</div></Rise>
 </Card>;
 
 const SCENES = [[Title, 120], [Problem, 150], [Call, 270], [() => <Shot src="11-live-call.png" eyebrow="The live call" title="Feelings, strain and the route, every turn." />, 180],

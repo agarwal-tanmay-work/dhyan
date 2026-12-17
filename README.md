@@ -1,17 +1,17 @@
-# Dhyan ध्यान, built on Tulya तुल्य
+# Dhyan ध्यान
 
 **A listening layer for AI call centres and chat agents, in every Indian language.**
 
 India's support calls are moving to AI agents. Callers speak Hindi, Tamil, Bengali or Hinglish; they get angry, sad, scared, confused, or ask for a person, and a bot that does not notice keeps reading its script. Dhyan sits between the caller and any AI agent. On every turn it hears how the caller feels, notices a call going round in circles, chooses one of 13 routes (from "carry on" to "safety first, hand over now"), and checks every translated reply before the agent speaks it. Other agents plug in through an API or as MCP tools.
 
-The only AI model inside is BharatGen's **Param 2 Embedding**. There is no language model: one set of example phrases, mostly English, works across Indian languages because Param 2 places sentences that mean the same close together, whatever the language. The same engine, Tulya, also audits translated AI benchmarks and government notices (below).
+The only AI model inside is BharatGen's **Param 2 Embedding**. There is no language model: one set of example phrases, mostly English, works across Indian languages because Param 2 places sentences that mean the same close together, whatever the language. The same engine also audits translated AI benchmarks and government notices (below).
 
 ![Dhyan's live call: the caller's turns, the strain, the route and its steps](extra/screenshots/11-live-call.png)
 
 | | |
 |---|---|
-| **Live product** | [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app) · [Supervisor's desk](https://tulya-gamma.vercel.app/#/desk) · [Every route](https://tulya-gamma.vercel.app/#/routes) |
-| **Pitch deck** | [Animated, in the browser](https://tulya-gamma.vercel.app/pitch.html) (arrow keys) · [PDF](extra/dhyan-pitch.pdf) · [PowerPoint with speaker notes](extra/dhyan-pitch.pptx) · [editable PowerPoint](extra/dhyan-slides.pptx) |
+| **Live product** | [dhyan-bharatgen.vercel.app](https://dhyan-bharatgen.vercel.app) · [Supervisor's desk](https://dhyan-bharatgen.vercel.app/#/desk) · [Every route](https://dhyan-bharatgen.vercel.app/#/routes) |
+| **Pitch deck** | [Animated, in the browser](https://dhyan-bharatgen.vercel.app/pitch.html) (arrow keys) · [PDF](extra/dhyan-pitch.pdf) · [PowerPoint with speaker notes](extra/dhyan-pitch.pptx) · [editable PowerPoint](extra/dhyan-slides.pptx) |
 | **Demo video** | [58 seconds, made with Remotion](extra/dhyan-demo.mp4) ([source](extra/video/)) · [41-second walkthrough of the real app](extra/dhyan-app-walkthrough.mp4) |
 | **Evaluation** | [How well it listens](#how-well-it-listens) · [All test results](evaluation/README.md) |
 | **For agents** | [HTTP API](#plug-it-into-an-agent) · [MCP server](src/dhyan/mcp.py) |
@@ -26,7 +26,7 @@ The only AI model inside is BharatGen's **Param 2 Embedding**. There is no langu
 4. [Plug it into an agent](#plug-it-into-an-agent)
 5. [How well it listens](#how-well-it-listens), [the limits and what we do about them](#the-limits-and-what-we-do-about-them)
 6. [The rules, and how Dhyan keeps them](#the-rules-and-how-dhyan-keeps-them)
-7. [Tulya: auditing translated benchmarks](#what-tulya-found)
+7. [Dhyan: auditing translated benchmarks](#what-dhyan-found)
 8. [Every call to a model](#every-call-to-a-model)
 9. [The same engine on public notices](#the-same-engine-on-public-notices)
 10. [Folders, running your own server, credits](#folders)
@@ -67,7 +67,7 @@ Routes are checked from the top; the first that fits wins.
 | Close warmly | Satisfied | Confirm what was done and close |
 | Carry on | Nothing worrying | Continue |
 
-The steps of each route are in [`src/dhyan/routes.py`](src/dhyan/routes.py) and on the [Routes page](https://tulya-gamma.vercel.app/#/routes).
+The steps of each route are in [`src/dhyan/routes.py`](src/dhyan/routes.py) and on the [Routes page](https://dhyan-bharatgen.vercel.app/#/routes).
 
 ## How it listens
 
@@ -83,11 +83,11 @@ The steps of each route are in [`src/dhyan/routes.py`](src/dhyan/routes.py) and 
 **HTTP** (any language, any framework):
 
 ```bash
-curl -X POST https://tulya-gamma.vercel.app/api/listen -H "content-type: application/json" \
+curl -X POST https://dhyan-bharatgen.vercel.app/api/listen -H "content-type: application/json" \
   -d '{"turns": [{"speaker": "caller", "text": "मुझे किसी अधिकारी से बात करवाइए"}]}'
 # -> {"now": {"signals": ["wants_human"], "strain": 0.0, "route": {"id": "human", "action": "hand_over", "steps": [...]}}, ...}
 
-curl -X POST https://tulya-gamma.vercel.app/api/reply -H "content-type: application/json" \
+curl -X POST https://dhyan-bharatgen.vercel.app/api/reply -H "content-type: application/json" \
   -d '{"english": "Your refund of Rs 500 ...", "translated": "आपका 5000 रुपये का रिफंड ..."}'
 # -> {"safe": false, "missing": [...], "figures": [{"english": "500", "translated": "5000"}]}
 ```
@@ -115,7 +115,7 @@ curl -X POST https://tulya-gamma.vercel.app/api/reply -H "content-type: applicat
 
 Chance is 1.7%. A keyword router cannot cross from English examples to Tamil requests at all; Param 2 does, with no example in the caller's language.
 
-**Before speaking.** The reply check is Tulya's comparison of versions, tested on 9,210 sentences removed from translations in 22 languages: it finds 98.0% of them ([below](#the-same-engine-on-public-notices)).
+**Before speaking.** The reply check is Dhyan's comparison of versions, tested on 9,210 sentences removed from translations in 22 languages: it finds 98.0% of them ([below](#the-same-engine-on-public-notices)).
 
 ### The limits, and what we do about them
 
@@ -142,9 +142,9 @@ Chance is 1.7%. A keyword router cannot cross from English examples to Tamil req
 
 ---
 
-## What Tulya found
+## What Dhyan found
 
-*Tulya is the engine under Dhyan. Its first product audits AI benchmarks translated into Indian languages.*
+*The same engine that listens to calls also audits AI benchmarks translated into Indian languages.*
 
 We audited two public translations of MMLU, the most used test of what a language model knows:
 
@@ -194,12 +194,12 @@ All the examples above can be read in the app: choose a language on the front pa
 
 * **BharatGen reports results on translated tests.** PARAM-1 was evaluated on MMLU-Hi and a Hindi HellaSwag ([PARAM-1 paper](https://arxiv.org/abs/2507.13390)). Comparisons of Indian foundation models rely on such sets ([survey](https://arxiv.org/pdf/2608.11891)). When 5–14% of a test is broken, the ceiling is no longer 100%, differences between models of a few points mean little, and a model can be blamed for a translator's mistake.
 * **Manual audits do not scale.** A manual audit of MILU, a native Indian benchmark, logged 156 duplicate-option cases and hundreds of translation defects. Checking 168,504 items by hand is not possible. Automated audits we found use machine-translation metrics or a language-model judge, and only for European languages ([EU20 study](https://arxiv.org/pdf/2604.01957)). We found no tool that checks Indian-language benchmarks item by item with an embedding model alone.
-* **It plays to Param 2's strength.** BharatGen reports that matching a sentence to its translation is where Param 2 leads most clearly: 87.7 against 81.2 for the next best model ([blog](https://bharatgen.com/blogs/introducing-param-2-embedding-model/)). Tulya's hardest check, whether each translated option still matches its own English option, is exactly that task.
-* **It gives back clean data.** For every audited set, Tulya offers the row numbers that passed every rule check, ready to download. A team can evaluate on the clean rows the same day.
+* **It plays to Param 2's strength.** BharatGen reports that matching a sentence to its translation is where Param 2 leads most clearly: 87.7 against 81.2 for the next best model ([blog](https://bharatgen.com/blogs/introducing-param-2-embedding-model/)). Dhyan's hardest check, whether each translated option still matches its own English option, is exactly that task.
+* **It gives back clean data.** For every audited set, Dhyan offers the row numbers that passed every rule check, ready to download. A team can evaluate on the clean rows the same day.
 
 ## Try it
 
-**Online:** [tulya-gamma.vercel.app](https://tulya-gamma.vercel.app). The site can check a question of your own with the event key until its credits run out. The audited sets never need a key.
+**Online:** [dhyan-bharatgen.vercel.app](https://dhyan-bharatgen.vercel.app). The site can check a question of your own with the event key until its credits run out. The audited sets never need a key.
 
 1. **Read the broken questions.** On the front page, choose a language, then *See the broken questions*. Choose a kind of fault. Each card shows the English beside the translation, with the right answer in black and the faulty options in red.
 2. **Download the clean rows** of a set: the button is on every set's page.
@@ -272,9 +272,9 @@ These run on all 168,504 items in about a minute, with no model call.
 
 ### 3. Param 2 checks, where vectors exist
 
-Every question and option, English and translated, becomes one Param 2 vector (2,048 numbers, no instruction). All the vectors of one language share a common direction that says "this is Hindi" more than what the text means. Tulya takes that direction away first (the usual vector of each language, measured on IN22, mixed with the average of the batch). This is the same correction that lifts Param 2's matching of English and Manipuri from 74.6% to 88.1% ([measured here](evaluation/README.md)).
+Every question and option, English and translated, becomes one Param 2 vector (2,048 numbers, no instruction). All the vectors of one language share a common direction that says "this is Hindi" more than what the text means. Dhyan takes that direction away first (the usual vector of each language, measured on IN22, mixed with the average of the batch). This is the same correction that lifts Param 2's matching of English and Manipuri from 74.6% to 88.1% ([measured here](evaluation/README.md)).
 
-* **Options out of order.** For an item with up to six options that contain words, Tulya scores every one-to-one matching of translated to English options and keeps the best. If a different matching beats the given order by more than 0.35 in total similarity, and every moved option is at least 0.10 closer to its new partner than to its own, the options were translated from different English options. If the right answer moved, the answer key points to the wrong text: broken. Options like "4" or "x²" are left to the rules, since a vector of a single number says little.
+* **Options out of order.** For an item with up to six options that contain words, Dhyan scores every one-to-one matching of translated to English options and keeps the best. If a different matching beats the given order by more than 0.35 in total similarity, and every moved option is at least 0.10 closer to its new partner than to its own, the options were translated from different English options. If the right answer moved, the answer key points to the wrong text: broken. Options like "4" or "x²" are left to the rules, since a vector of a single number says little.
 * **Two options mean the same.** Two translated options with a similarity of 0.86 or more, while their English originals are at least 0.25 less similar, no longer offer a choice.
 * **Question drift.** A translated question whose similarity to its English is below 0.45, and more than four spreads below the usual similarity in that language, is worth a look. The usual similarity is measured once on the human translations (Hindi 0.89, spread 0.05) and stored in [`src/data/bench/calibration.json`](src/data/bench/calibration.json), so a single item can be judged on its own.
 
@@ -314,7 +314,7 @@ Pages that show the audited sets, the downloads and the rule checks make **no** 
 
 We took the human translations (OpenAI MMMLU, Hindi and Bengali) of the 300 sampled questions: 600 items. 587 of them had no flag of any kind and were used. We broke each one in six ways that machine translation breaks items, and counted how often the audit noticed ([`evaluation/bench_seeded.py`](evaluation/bench_seeded.py)):
 
-| What we broke | Items | Rules alone | Param 2 alone | Tulya (both) |
+| What we broke | Items | Rules alone | Param 2 alone | Dhyan (both) |
 |---|---|---|---|---|
 | The right answer and a wrong option trade places | 520 | 7.3% | 76.9% | **78.5%** |
 | A wrong option becomes the right answer's text | 520 | 100.0% | 5.2% | **100.0%** |
@@ -333,7 +333,7 @@ Two limits of this test. The breakages are made by us, like real faults but not 
 * **On machine translation:** 20 broken Hindi items picked at random (seed 99) were read the same way. All 20 were real faults, as described [above](#five-findings-each-one-checked-by-reading-the-items).
 * **Param 2 flags in the sample:** we read each drift and same-meaning flag in four sets. Five drifts were real ("meiosis" became a word for haemorrhoids in Bengali, "straw person fallacy" became "snowfall fallacy", a question on attribution theory became one on the definition of health in Marathi). The one Marathi same-meaning flag pointed at "Vitamin K" turned into vitamin C.
 
-The reading was done by an AI coding assistant, not by native speakers, and it could see Tulya's verdicts. A review by native speakers is the first item under [What comes next](#what-comes-next).
+The reading was done by an AI coding assistant, not by native speakers, and it could see Dhyan's verdicts. A review by native speakers is the first item under [What comes next](#what-comes-next).
 
 ### Tests
 
@@ -361,7 +361,7 @@ We looked for what BharatGen and the Indian-language AI community need, then for
 
 ## What it cannot do
 
-* **It does not judge style.** A clumsy but faithful translation passes. Tulya looks for items that no longer test the same thing.
+* **It does not judge style.** A clumsy but faithful translation passes. Dhyan looks for items that no longer test the same thing.
 * **Short options carry little meaning.** "4", "x²" or a single word like "Floods" are left to the rules. The order check misses about one swap in five, mostly between such short options.
 * **A lost "not" can hide.** "Is eligible" and "is not eligible" look alike to an embedding model. Kannada's moral scenarios were caught because the options became identical text, not because their meaning changed.
 * **Numbers written as words.** A number written as a word ("five" for 5) is not read as a number. A lost single digit is therefore only "worth a look", never "broken".
@@ -378,7 +378,7 @@ We looked for what BharatGen and the Indian-language AI community need, then for
 
 ## The same engine on public notices
 
-Tulya began as a check of public notices: India publishes one notice in many languages, and nobody checks that every version says the same. That part is still in the app under **Notices**, and its results stand:
+Dhyan's engine began as a check of public notices: India publishes one notice in many languages, and nobody checks that every version says the same. That part is still in the app under **Notices**, and its results stand:
 
 * We compared 29 Cabinet decisions of 2026 and their 401 official translations from the Press Information Bureau.
 * The Tamil notice on the Atal Pension Yojana never says that the pension is ₹1,000 to ₹5,000 a month. All 13 other versions do.
@@ -418,7 +418,7 @@ To put it online, `vercel deploy` works as it is. Add `BHARATGEN_API_KEY` as a s
 
 ## Run it on your own model server
 
-The event API closes after the Embeddathon. Param 2 Embedding has open weights, and Tulya works with any server that offers `/v1/embeddings`. This is the command from [the model card](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B):
+The event API closes after the Embeddathon. Param 2 Embedding has open weights, and Dhyan works with any server that offers `/v1/embeddings`. This is the command from [the model card](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B):
 
 ```bash
 docker run --gpus all -p 8001:8000 bharatgenai/vllm-openai-param2-embedding:v0.35.0 \
@@ -431,15 +431,15 @@ Then set `PARAM2_BASE_URL=http://localhost:8001/v1` and `PARAM2_MODEL=bharatgena
 
 * **Model:** [Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B) by BharatGen, Apache 2.0.
 * **Benchmarks:** [sarvamai/mmlu-indic](https://huggingface.co/datasets/sarvamai/mmlu-indic) by Sarvam AI; [openai/MMMLU](https://huggingface.co/datasets/openai/MMMLU) by OpenAI, MIT; [cais/mmlu](https://huggingface.co/datasets/cais/mmlu) by Hendrycks and others, MIT. We show their items to point at faults; the faults are in the translations, not in the original questions, and we are grateful these sets are public at all.
-* **Notices:** Press Information Bureau, Government of India, [pib.gov.in](https://pib.gov.in). Tulya is not connected with PIB, Sarvam or OpenAI.
+* **Notices:** Press Information Bureau, Government of India, [pib.gov.in](https://pib.gov.in). Dhyan is not connected with PIB, Sarvam or OpenAI.
 * **Call-centre topic test:** [MASSIVE](https://huggingface.co/datasets/mteb/MassiveIntentClassification) by Amazon (FitzGerald and others, 2022), CC BY 4.0.
 * **Video:** made with [Remotion](https://www.remotion.dev) (its source is in `extra/video/`); slides with PptxGenJS.
 * **Test sentences:** [IN22-Gen](https://huggingface.co/datasets/mteb/IN22-Gen) by AI4Bharat, CC BY 4.0.
 * **Ideas:** CSLS by Conneau and others (2018); Gale and Church (1993) for aligning sentences.
 * **Type:** Inter by Rasmus Andersson, Anek by Ek Type and Noto by Google, all SIL Open Font License.
 * **Libraries:** FastAPI, Uvicorn, NumPy, HTTPX, Beautiful Soup, lxml, pypdfium2, python-docx. For the evaluation also pandas, PyArrow and pytest.
-* **Help:** we built Tulya with an AI coding assistant (Claude Code). It also did the reading described under [Does it work?](#does-it-work). It is not part of the product.
+* **Help:** we built Dhyan with an AI coding assistant (Claude Code). It also did the reading described under [Does it work?](#does-it-work). It is not part of the product.
 
-*Tulya* means "equal". The red mark is the kākapada, the crow's foot that scribes drew in Indian manuscripts where a word had been left out.
+*Dhyan* (ध्यान) means "attention": it pays attention to every caller, in their own language.
 
 The code is under the MIT License.

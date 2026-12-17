@@ -2,7 +2,7 @@
 
 An AI agent often thinks in English and answers a Tamil caller through machine translation. If the
 translation drops "within 7 days" or turns ₹500 into ₹5,000, the caller is misinformed by a
-reply that looked fine. This check reuses Tulya's comparison of versions: every point of the
+reply that looked fine. This check reuses Dhyan's comparison of versions: every point of the
 English reply must have a counterpart in the translation, and every figure must agree.
 """
 

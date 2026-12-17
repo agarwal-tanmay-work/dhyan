@@ -108,7 +108,7 @@ export async function home() {
       h("div", { class: "hero-text" },
         h("span", { class: "eyebrow" }, "Built on BharatGen's Param 2 Embedding"),
         h("h1", { class: "stack" }, words),
-        h("p", { class: "lead" }, "Indian language AI is measured on tests translated from English. Tulya checks every translated question against its original, and finds the ones that no longer test the same thing."),
+        h("p", { class: "lead" }, "Indian language AI is measured on tests translated from English. Dhyan checks every translated question against its original, and finds the ones that no longer test the same thing."),
         h("div", { class: "row" },
           h("a", { class: "btn", href: `#/bench/${worst.id}` }, "See the broken questions", icon(ICONS.arrow)),
           h("a", { class: "btn plain", href: "#/audit" }, "Check your own"))),
@@ -137,7 +137,7 @@ export async function home() {
       chart(index)),
 
     h("section", { class: "card wrap" },
-      h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "How Tulya checks a question"),
+      h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "How Dhyan checks a question"),
         h("p", { class: "lead" }, "No language model reads the questions. Rules compare what can be counted, and Param 2 Embedding compares what each option means, across languages."))),
       h("ol", { class: "steps" },
         h("li", {}, h("h3", {}, "Pair every field"), h("p", {}, "The translated question and each option are set beside their English originals, row by row.")),
@@ -148,7 +148,7 @@ export async function home() {
     h("section", { class: "card dark wrap" },
       h("div", { class: "card-head", style: "margin-bottom:0" },
         h("div", {}, h("h2", {}, "The same engine checks public notices"),
-          h("p", { style: "color:#b9b9bf;max-width:62ch" }, "India publishes one notice in many languages. Tulya compared 29 Cabinet decisions in 15 languages and found versions that leave out half the points, and 19 wrong figures.")),
+          h("p", { style: "color:#b9b9bf;max-width:62ch" }, "India publishes one notice in many languages. Dhyan compared 29 Cabinet decisions in 15 languages and found versions that leave out half the points, and 19 wrong figures.")),
         h("a", { class: "btn plain", href: "#/notices" }, "See the notices", icon(ICONS.arrow))))];
 }
 
@@ -266,7 +266,7 @@ export function audit() {
       };
       run.classList.add("busy");
       run.disabled = true;
-      status.textContent = "Checking. Param 2 reads only the texts Tulya has not seen before.";
+      status.textContent = "Checking. Param 2 reads only the texts Dhyan has not seen before.";
       problem.replaceChildren();
       const [ok, answer] = await post("api/audit", body);
       run.classList.remove("busy");
@@ -283,7 +283,7 @@ export function audit() {
         problem.replaceChildren(h("div", { class: "alert", role: "alert" },
           h("p", {}, h("strong", {}, "Param 2 is needed for this check. "), answer.reason),
           h("div", { class: "row" }, box, h("button", { type: "button", class: "btn slim", onclick: () => { ownKey = box.value.trim(); run.click(); } }, "Use this key")),
-          h("p", { class: "small" }, "The key is sent with this check only. Tulya does not store it.")));
+          h("p", { class: "small" }, "The key is sent with this check only. Dhyan does not store it.")));
         return;
       }
       problem.replaceChildren(h("div", { class: "alert", role: "alert" }, h("p", {}, typeof answer.detail === "string" ? answer.detail : "That did not work. Please try again.")));
@@ -318,16 +318,16 @@ export async function method() {
       h("div", { class: "page-head" }, h("h1", {}, "How well it works"),
         h("p", { class: "lead" }, "We broke good translations on purpose, the way machine translation breaks them, and counted how often each check noticed. We also counted alarms on translations that had nothing wrong."))),
     h("section", { class: "card wrap" },
-      h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Broken on purpose, found by Tulya"),
+      h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Broken on purpose, found by Dhyan"),
         h("p", { class: "lead" }, evaluation ? evaluation.about : "The results are being prepared."))),
       rows.length > 0 && h("div", { class: "table-scroll" }, h("table", { class: "plain-table" },
-        h("thead", {}, h("tr", {}, h("th", {}, "What we broke"), h("th", { class: "num" }, "Items"), h("th", { class: "num" }, "Rules alone"), h("th", { class: "num" }, "Param 2 alone"), h("th", { class: "num" }, "Tulya (both)"))),
+        h("thead", {}, h("tr", {}, h("th", {}, "What we broke"), h("th", { class: "num" }, "Items"), h("th", { class: "num" }, "Rules alone"), h("th", { class: "num" }, "Param 2 alone"), h("th", { class: "num" }, "Dhyan (both)"))),
         h("tbody", {}, rows.map((r) => h("tr", {}, h("td", {}, r.name), h("td", { class: "num" }, number(r.items)),
           h("td", { class: "num" }, r.rules), h("td", { class: "num" }, r.meaning), h("td", { class: "num" }, h("strong", {}, r.both)))))))),
     h("section", { class: "card wrap" },
       h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "What it cannot do"))),
       h("ul", { class: "limits" },
-        h("li", {}, h("h3", {}, "It does not judge style"), h("p", {}, "A clumsy but faithful translation passes. Tulya looks for items that no longer test the same thing.")),
+        h("li", {}, h("h3", {}, "It does not judge style"), h("p", {}, "A clumsy but faithful translation passes. Dhyan looks for items that no longer test the same thing.")),
         h("li", {}, h("h3", {}, "Short options carry little meaning"), h("p", {}, "Options like “4” or “x²” are checked by rules only: a vector of one number says little.")),
         h("li", {}, h("h3", {}, "A negation can hide"), h("p", {}, "“Is eligible” and “is not eligible” look alike to an embedding model, so a lost “not” may pass.")),
         h("li", {}, h("h3", {}, `The Param 2 checks ran on a sample`), h("p", {}, `${index.sample.size} questions in every set, to stay within the event's credits. The rule checks ran on every question.`))))];

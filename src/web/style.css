@@ -1,4 +1,4 @@
-/* Tulya.
+/* Dhyan.
    A light grey desk with white cards on it. Everything is black, white and grey, except one
    small orange-red mark: the crow's foot (kākapada) that scribes drew where a word was left
    out. The accent means "broken", "left out" or "differs" and is never used for decoration. */
@@ -272,7 +272,7 @@ mark.lost { background: none; color: var(--accent-ink); font-weight: 680; border
 .limits li { display: grid; gap: 6px; align-content: start; background: var(--well); border-radius: var(--r-inner); padding: 20px 22px; }
 .limits p { color: var(--ink-2); }
 
-/* ---------------------------------------------------------------- the notices (Tulya's first use) */
+/* ---------------------------------------------------------------- the notices (Dhyan's first use) */
 .page-head { display: grid; gap: 14px; }
 .page-head h1, .page-head h1[lang] { font-size: clamp(1.8rem, 3.6vw, 3rem); line-height: 1.04; letter-spacing: -0.04em; max-width: 24em; }
 .crumb { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; text-decoration: none; color: var(--ink-2); }

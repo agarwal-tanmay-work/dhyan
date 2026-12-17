@@ -11,7 +11,7 @@ import { t } from "./strings.js";
 
 const main = document.getElementById("main");
 
-// #/route/argument/argument -> the page that draws it. The notices are Tulya's first use.
+// #/route/argument/argument -> the page that draws it. The notices are Dhyan's first use.
 const PAGES = {
   "": { draw: live, nav: "live" },
   desk: { draw: desk, nav: "desk" },
@@ -36,7 +36,7 @@ function frame(page) {
   const link = (id, href) => h("a", { href, "aria-current": page === id ? "page" : null }, t(`nav.${id}`));
   document.querySelector(".skip").textContent = t("skip");
   document.getElementById("top").replaceChildren(
-    h("a", { class: "brand", href: "#/" }, mark(), "Dhyan", h("span", { class: "brand-sub" }, "by Tulya")),
+    h("a", { class: "brand", href: "#/" }, mark(), "Dhyan", h("span", { class: "brand-sub" }, "on Param 2")),
     h("nav", { class: "nav", "aria-label": t("nav.label") },
       link("live", "#/"), link("desk", "#/desk"), link("routes", "#/routes"), link("audits", "#/audits"), link("notices", "#/notices")));
   document.getElementById("bottom").replaceChildren(
@@ -64,7 +64,7 @@ async function show() {
     const content = await page.draw(...rest);
     main.replaceChildren(...(page.card ? asCards(content) : content));
     const title = main.querySelector("h1");
-    document.title = route === "" ? t("title") : `${title ? title.textContent : "Tulya"} · Tulya`;
+    document.title = route === "" ? t("title") : `${title ? title.textContent : "Dhyan"} · Dhyan`;
   } catch (problem) {
     console.error(problem);
     main.replaceChildren(h("section", { class: "card wrap page-head" }, h("h1", {}, t("broken")), h("p", { class: "lead" }, t("broken.text")), h("p", {}, h("a", { href: "#/" }, "Back to the start"))));

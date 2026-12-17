@@ -1,7 +1,7 @@
 """Read figures out of text in any Indian script, and compare them across languages.
 
 Embeddings are poor at telling Rs. 4,111 crore from Rs. 4,711 crore, so figures are checked
-with plain rules. These all mean the same to Tulya:
+with plain rules. These all mean the same to Dhyan:
 
     2.5 lakh     2,50,000     ২.৫ লক্ষ     ढाई लाख     2 लाख 50 हजार     இரண்டரை லட்சம்
     4,111 crore  ৪,১১১ কোটি    4 हजार 111 कोटी

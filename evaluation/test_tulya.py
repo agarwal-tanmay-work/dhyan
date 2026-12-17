@@ -167,7 +167,7 @@ def lines_of(prid, code=None):
 
 
 def test_the_pages_and_the_data_are_served(web):
-    assert "Tulya" in web.get("/").text
+    assert "Dhyan" in web.get("/").text
     index = web.get("/api/notices").json()
     assert len(index["notices"]) == len(NOTICES)
     assert web.get(f"/api/notices/{index['notices'][0]['id']}").status_code == 200

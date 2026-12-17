@@ -1,4 +1,4 @@
-"""The only file in Tulya that talks to an AI model.
+"""The only file in Dhyan that talks to an AI model.
 
 Every vector in the product comes from `embed()` below, and `embed()` only ever calls
 Param 2 Embedding. Nothing else in this repository contacts a model of any kind.
@@ -184,7 +184,7 @@ _counting = threading.Lock()
 
 
 def _call(texts: list[str], why: str, api_key: str | None, usage: Usage) -> np.ndarray:
-    """One HTTP request to Param 2 Embedding. The one and only model call in Tulya."""
+    """One HTTP request to Param 2 Embedding. The one and only model call in Dhyan."""
     base, model, env_key = settings()
     key = api_key or env_key
     if not key and base == EVENT_BASE_URL:
@@ -232,7 +232,7 @@ def _call(texts: list[str], why: str, api_key: str | None, usage: Usage) -> np.n
 def embed(texts: Sequence[str], why: str, api_key: str | None = None, usage: Usage | None = None) -> np.ndarray:
     """Vectors for `texts`, one row each, length 1. Sentences seen before cost nothing.
 
-    Both sides of a translation are embedded the same way, with no instruction: Tulya asks
+    Both sides of a translation are embedded the same way, with no instruction: Dhyan asks
     "do these two sentences say the same thing?", and neither of them is a query.
 
     If the model cannot be reached, a sentence that differs from a stored one only in its

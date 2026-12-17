@@ -1,6 +1,6 @@
 """Average sentence vector of each language, from the development documents only.
 
-Writes src/data/usual.npz. Tulya mixes it in when a text is too short to have an average of
+Writes src/data/usual.npz. Dhyan mixes it in when a text is too short to have an average of
 its own (see align.centre).
 """
 
